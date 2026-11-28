@@ -201,7 +201,7 @@ namespace E3Core.UI.Windows.Hud
 				{
 					for (int col = 0; col < columnCount; col++)
 					{
-						imgui_TableSetupColumn($"CastingCol{col}", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_None, 170f);
+						imgui_TableSetupColumn($"CastingCol{col}", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, 170f);
 					}
 					Int32 currentColumn = 0;
 					imgui_TableNextRow();

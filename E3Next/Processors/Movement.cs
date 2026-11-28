@@ -282,7 +282,7 @@ namespace E3Core.Processors
 				float c_z = xyz.Item3;
 
                 var distance = e3util.GetDistanceFromMe(c_x, c_y, c_z);
-                var inLoS = MQ.Query<bool>($"${{Spawn[{E3FollowTargetName}].LineOfSight}}");
+                var inLoS = MQ.Query<bool>($"${{Spawn[pc {E3FollowTargetName}].LineOfSight}}");
 
                 if (inLoS)
                 {
@@ -310,7 +310,7 @@ namespace E3Core.Processors
      				}
                     if (_e3follow_navfallback && (distance > 60 && distance  < 200) 
                         && (!inLoS || isStuck)
-						&& MQ.Query<bool>($"${{Navigation.PathExists[spawn {E3FollowTargetName}]}}"))
+						&& MQ.Query<bool>($"${{Navigation.PathExists[spawn pc {E3FollowTargetName}]}}"))
                     {
 							MQ.Write($"Possibly stuck, trying to nav to {E3FollowTargetName}. Distance is {distance}");
 							MQ.Cmd($"/nav spawn pc {E3FollowTargetName}");

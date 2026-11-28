@@ -385,7 +385,7 @@ namespace E3Core.Utility
 		public static void TryMoveToTarget()
 		{
 			//Check for Nav path if available and Nav is loaded
-			bool navLoaded = MQ.Query<bool>("${Plugin[MQ2Nav].IsLoaded}");
+			bool navLoaded = MQ.Query<bool>("${Bool[${Navigation.MeshLoaded}]}");
 			int targetID = MQ.Query<int>("${Target.ID}");
 
 			if (navLoaded)

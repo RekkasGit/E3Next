@@ -233,6 +233,25 @@ namespace MonoCore
 							uevent.Value.queuedEvents.Enqueue(new EventMatch() { eventName = uevent.Value.keyName, eventString = line, typeOfEvent = eventType.EQEvent });
 						}
 
+						//filter out our own e3 event messages
+						if (line.StartsWith("["))
+						{
+							Int32 indexOfApp = line.IndexOf(MainProcessor.ApplicationName);
+							if (indexOfApp == 1)
+							{
+								if (line.IndexOf("]") == MainProcessor.ApplicationName.Length + 1)
+								{
+									goto skipLine;
+								}
+								else
+								{
+									goto processLine;
+								}
+
+							}
+						}
+					processLine:
+
 						//do filter matching
 						//does it match our filter ? if so we can leave
 						bool matchFilter = false;
@@ -306,7 +325,8 @@ namespace MonoCore
 						//Try catch was added to deal with chinese characters causing some logic issue and forcing the thread to crash. Just catch and eat the exception.
 
 					}
-
+				skipLine:
+					line = string.Empty;
 				}
 			}
 		}

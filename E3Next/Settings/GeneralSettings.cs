@@ -78,7 +78,7 @@ namespace E3Core.Settings
 		public Int32 Movement_StandingStill = 10000;
         public Int32 Movement_ChaseDistanceMin = 10;
         public Int32 Movement_ChaseDistanceMax = 500;
-        public Int32 Movement_NavStopDistance = 10;
+        public Int32 Movement_NavStopDistance = 15;
         public Int32 Movement_AnchorDistanceMin = 15;
         public Int32 Movement_AnchorDistanceMax = 200;
         public Int32 ManaStone_NumerOfClicksPerLoop = 40;

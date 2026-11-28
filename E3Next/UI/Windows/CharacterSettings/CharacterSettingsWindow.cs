@@ -795,7 +795,7 @@ namespace E3Core.UI.Windows.CharacterSettings
 			{
 				if (table.BeginTable("SectionsTreeTable", 1, tableFlags, 0, 0))
 				{
-					imgui_TableSetupColumn("Section", 0, 0.35f);
+					imgui_TableSetupColumn("Section", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, 0.35f);
 					var sectionsToRender = GetSectionsForDisplay();
 					imgui_TableNextRow();
 					imgui_TableNextColumn();
@@ -896,7 +896,7 @@ namespace E3Core.UI.Windows.CharacterSettings
 			{
 				if (table.BeginTable("ValuesTable", 1, tableFlags, 0, 0))
 				{
-					imgui_TableSetupColumn("Values", 0, 0.35f);
+					imgui_TableSetupColumn("Values", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, 0.35f);
 					imgui_TableNextRow();
 					imgui_TableNextColumn();
 					var selectedSection = pd.Sections.GetSectionData(state.SelectedSection ?? string.Empty);
@@ -1030,7 +1030,7 @@ namespace E3Core.UI.Windows.CharacterSettings
 			{
 				if (table.BeginTable("ToolsInfoTable", 1, tableFlags, 0, 0))
 				{
-					imgui_TableSetupColumn("Tools & Info", 0, 0.35f);
+					imgui_TableSetupColumn("Tools & Info", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, 0.35f);
 					imgui_TableNextRow();
 					imgui_TableNextColumn();
 					Render_MainWindow_ConfigEditor_ConfigurationTools(activeSection);
@@ -3624,9 +3624,9 @@ namespace E3Core.UI.Windows.CharacterSettings
 					{
 						if (table.BeginTable("E3AllPlayersTable", 3, 0, outerW, 0))
 						{
-							imgui_TableSetupColumn("Toon", 0, 180f);
-							imgui_TableSetupColumn("Value", 0, Math.Max(260f, outerW - (180f + 100f))); // leave room for Save
-							imgui_TableSetupColumn("Actions", 0, 100f);
+							imgui_TableSetupColumn("Toon", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, 180f);
+							imgui_TableSetupColumn("Value", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, Math.Max(260f, outerW - (180f + 100f))); // leave room for Save
+							imgui_TableSetupColumn("Actions", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, 100f);
 							imgui_TableHeadersRow();
 
 							lock (allPlayerState.DataLock)
@@ -4821,9 +4821,9 @@ namespace E3Core.UI.Windows.CharacterSettings
 								{
 									if (table.BeginTable("E3BardSampleIfTable", 3, 0, tableWidth, 0))
 									{
-										imgui_TableSetupColumn("Name", 0, tableWidth * 0.25f);
-										imgui_TableSetupColumn("Expression", 0, tableWidth * 0.55f);
-										imgui_TableSetupColumn("Actions", 0, tableWidth * 0.2f);
+										imgui_TableSetupColumn("Name", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, tableWidth * 0.25f);
+										imgui_TableSetupColumn("Expression", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, tableWidth * 0.55f);
+										imgui_TableSetupColumn("Actions", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, tableWidth * 0.2f);
 										imgui_TableHeadersRow();
 
 										foreach (var kv in displayList)
@@ -5108,8 +5108,8 @@ namespace E3Core.UI.Windows.CharacterSettings
 					{
 						if (table.BeginTable("E3SpellInfoTable", 2, 0, width, 0))
 						{
-							imgui_TableSetupColumn("Property", 0, 140f);
-							imgui_TableSetupColumn("Value", 0, Math.Max(260f, width - 160f));
+							imgui_TableSetupColumn("Property", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, 140f);
+							imgui_TableSetupColumn("Value", (int)ImGuiTableColumnFlags.ImGuiTableColumnFlags_WidthStretch, Math.Max(260f, width - 160f));
 							imgui_TableHeadersRow();
 							if (!String.IsNullOrWhiteSpace(s.CastType))
 							{

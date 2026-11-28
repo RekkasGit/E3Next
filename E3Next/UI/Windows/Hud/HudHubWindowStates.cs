@@ -149,7 +149,8 @@ namespace E3Core.UI.Windows.Hud
 
 		public State_HubWindow()
 		{
-			WindowName = $"E3 Main Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if(Core.CurrentClient== Core.ClientBuild.HailStone) WindowName= $"E3 Main Hud";
+			else WindowName = $"E3 Main Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			IsDirty = false;
 			Show = false;
 		}
@@ -201,7 +202,8 @@ namespace E3Core.UI.Windows.Hud
 
 		public State_XTargetWindow()
 		{
-			WindowName = $"E3 XTarget Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 XTarget Hud";
+			else WindowName =$"E3 XTarget Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			Show = false;
 			if (!Debugger.IsAttached)
 			{
@@ -272,7 +274,8 @@ namespace E3Core.UI.Windows.Hud
 	
 		public State_BuffWindow()
 		{
-			WindowName = $"E3 Buff Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 Buff Hud";
+			else WindowName = $"E3 Buff Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			if (!Debugger.IsAttached)
 			{
 				BuffListView_ProgressBGColor = GetRGBAFloatsFromColor(imgui_GetColorU32((int)ImGuiCol.WindowBg, 1));
@@ -335,7 +338,8 @@ namespace E3Core.UI.Windows.Hud
 
 		public State_PetBuffWindow()
 		{
-			WindowName = $"E3 Pet Buff Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 Pet Buff";
+			else WindowName =$"E3 Pet Buff Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			FadeRatio = ((double)255) / E3.CharacterSettings.E3Hud_Hub_PetBuff_FadeTimeInMS;
 			IsDirty = false;
 		}
@@ -378,7 +382,8 @@ namespace E3Core.UI.Windows.Hud
 		
 		public State_SongWindow()
 		{
-			WindowName = $"E3 Song Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 Song Hud";
+			else WindowName = $"E3 Song Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			FadeRatio = ((double)255) / E3.CharacterSettings.E3Hud_Hub_Song_FadeTimeInMS;
 			IsDirty = false;
 		}
@@ -406,7 +411,8 @@ namespace E3Core.UI.Windows.Hud
 
 		public State_HotbuttonsWindow()
 		{
-			WindowName = $"E3 Hotbutton Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 Hotbutton Hud";
+			else WindowName = $"E3 Hotbutton Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			IsDirty = false;
 		}
 
@@ -446,7 +452,8 @@ namespace E3Core.UI.Windows.Hud
 		public double FadeRatio = 0;
 		public State_DebuffWindow()
 		{
-			WindowName = $"E3 Debuff Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 Debuff Hud";
+			else WindowName = $"E3 Debuff Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			FadeRatio = ((double)255) / E3.CharacterSettings.E3Hud_Hub_Debuff_FadeTimeInMS;
 			IsDirty = false;
 		}
@@ -514,7 +521,8 @@ namespace E3Core.UI.Windows.Hud
 		public string Display = "";
 		public State_PlayerInfoWindow()
 		{
-			WindowName = $"E3 PlayerInfo Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 PlayerInfo Hud";
+			else WindowName = $"E3 PlayerInfo Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			IsDirty = false;
 		}
 		public void UpdateSettings_WithoutSaving()
@@ -531,7 +539,8 @@ namespace E3Core.UI.Windows.Hud
 		public Int64 UpdateInterval = 1000;
 		public State_PeerAAWindow()
 		{
-			WindowName = $"E3 Peer AA - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 Peer AA";
+			else WindowName = $"E3 Peer AA - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			IsDirty = false;
 			Show = false;
 		}
@@ -543,7 +552,8 @@ namespace E3Core.UI.Windows.Hud
 	
 		public State_SpellInfoWindow()
 		{
-			WindowName = "E3 Spell Info";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 Spell Info";
+			else WindowName = "E3 Spell Info";
 			IsDirty = false;
 		}
 
@@ -598,7 +608,8 @@ namespace E3Core.UI.Windows.Hud
 
 		public State_TargetInfoWindow()
 		{
-			WindowName = $"E3 TargetInfo Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if (Core.CurrentClient == Core.ClientBuild.HailStone) WindowName = $"E3 TargetInfo Hud";
+			else WindowName = $"E3 TargetInfo Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			IsDirty = false;
 		}
 		public void UpdateSettings_WithoutSaving()

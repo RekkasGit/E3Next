@@ -4213,7 +4213,7 @@ namespace E3Core.UI.Windows.Hud
 													
 													if (targetstate.HasTarget)
 													{
-														E3ImGUI.MQCommandQueue.Enqueue($"/xtarget set {stats.SlotID} {targetstate.TargetRawName}");
+															E3ImGUI.MQCommandQueue.Enqueue($"/xtarget set {stats.SlotID} \"{targetstate.TargetRawName}\"");
 													}
 												}
 												if (imgui_MenuItem("Set to Auto Hater"))
