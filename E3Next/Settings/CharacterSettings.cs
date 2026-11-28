@@ -215,6 +215,10 @@ namespace E3Core.Settings
 		public bool E3Hud_Hub_PlayerInfo_ShowEndAsPercent = false;
 		[INI_Section("E3Hud_Hub_PlayerInfo", "ShowProgressBars")]
 		public bool E3Hud_Hub_PlayerInfo_ShowProgressBars = true;
+		[INI_Section("E3Hud_Hub_PlayerInfo", "ShowCastBar")]
+		public bool E3Hud_Hub_PlayerInfo_ShowCastBar = true;
+		[INI_Section("E3Hud_Hub_PlayerInfo", "RGBA_CastBar")]
+		public float[] E3Hud_Hub_PlayerInfo_RGBA_CastBar = { 0.78f, 0.47f, 1f, 1f };
 
 		[INI_Section("E3Hud_Hub_TargetInfo", "Alpha")]
 		public float E3Hud_Hub_TargetInfo_Alpha = 0.8f;
@@ -1018,6 +1022,8 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub_PlayerInfo", "ShowManaAsPercent", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_ShowManaAsPercent);
 			LoadKeyData("E3Hud_Hub_PlayerInfo", "ShowEndAsPercent", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_ShowEndAsPercent);
 			LoadKeyData("E3Hud_Hub_PlayerInfo", "ShowProgressBars", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_ShowProgressBars);
+			LoadKeyData("E3Hud_Hub_PlayerInfo", "ShowCastBar", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_ShowCastBar);
+			LoadKeyData("E3Hud_Hub_PlayerInfo", "RGBA_CastBar", ParsedData_UI, E3Hud_Hub_PlayerInfo_RGBA_CastBar);
 
 			LoadKeyData("E3Hud_Hub_TargetInfo", "Alpha", ParsedData_UI, ref E3Hud_Hub_TargetInfo_Alpha);
 			LoadKeyData("E3Hud_Hub_TargetInfo", "SelectedFont", ParsedData_UI, ref E3Hud_Hub_TargetInfo_SelectedFont);
@@ -1543,6 +1549,8 @@ namespace E3Core.Settings
 			section.Keys.AddKey("ShowManaAsPercent", "False");
 			section.Keys.AddKey("ShowEndAsPercent", "False");
 			section.Keys.AddKey("ShowProgressBars", "True");
+			section.Keys.AddKey("ShowCastBar", "True");
+			section.Keys.AddKey("RGBA_CastBar", "0.78,0.47,1,1");
 
 			newFile.Sections.AddSection("E3Hud_Hub_TargetInfo");
 			section = newFile.Sections.GetSectionData("E3Hud_Hub_TargetInfo");

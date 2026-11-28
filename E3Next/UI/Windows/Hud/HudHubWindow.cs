@@ -1050,15 +1050,46 @@ namespace E3Core.UI.Windows.Hud
 
 
 		}
+		private static void RefreshPlayerCast(State_PlayerInfoWindow state)
+		{
+			if (!state.ShowCastBar)
+			{
+				state.CastSpellID = 0;
+				state.CastTotalMs = 0;
+				return;
+			}
+			if (!e3util.ShouldCheck(ref state.CastLastUpdated, state.CastUpdateInterval)) return;
+
+			Int32 spellID = MQ.Query<Int32>("${Me.Casting.ID}");
+			if (spellID <= 0)
+			{
+				state.CastSpellID = 0;
+				state.CastTotalMs = 0;
+				return;
+			}
+			Int64 now = Core.StopWatch.ElapsedMilliseconds;
+			Int64 left = MQ.Query<Int32>("${Me.CastTimeLeft}");
+			if (left < 0) left = 0;
+
+			// A new cast: another spell, or the same spell again with more time left than the last one had.
+			// The total comes from the first sighting, since MyCastTime does not include focus on every client.
+			if (spellID != state.CastSpellID || left > (state.CastEndTimeStamp - now) + 250)
+			{
+				state.CastSpellID = spellID;
+				state.CastTotalMs = left;
+			}
+			state.CastEndTimeStamp = now + left;
+		}
 		private static void RefreshPlayerInfo()
 		{
 			try
 			{
 				var state = _state.GetState<State_PlayerInfoWindow>();
-				if (!e3util.ShouldCheck(ref state.PlayerInfoLastUpdated, state.PlayerInfoUpdateInterval)) return;
-
 				var hub_state = _state.GetState<State_HubWindow>();
 				if (!hub_state.ShowPlayerInfo) return;
+
+				RefreshPlayerCast(state);
+				if (!e3util.ShouldCheck(ref state.PlayerInfoLastUpdated, state.PlayerInfoUpdateInterval)) return;
 
 				state.PlayerLevel = MQ.Query<int>("${Me.Level}");
 				state.PlayerHPPercent = E3.PctHPs;
@@ -1636,6 +1667,8 @@ namespace E3Core.UI.Windows.Hud
 										state.ShowProgressBars = imgui_Checkbox_Get("##docked_show_progress_bars");
 									imgui_SameLine(0);
 									imgui_Text("Progress Bars");
+
+									RenderPlayerCastBarSettings(state, "##docked_show_cast_bar", "##docked_cast_bar_color");
 								}
 							}
 						}
@@ -1811,6 +1844,8 @@ namespace E3Core.UI.Windows.Hud
 									state.ShowProgressBars = imgui_Checkbox_Get("##show_progress_bars");
 								imgui_SameLine(0);
 								imgui_Text("Progress Bars");
+
+								RenderPlayerCastBarSettings(state, "##show_cast_bar", "##cast_bar_color");
 							}
 						}
 
@@ -2072,6 +2107,8 @@ namespace E3Core.UI.Windows.Hud
 					}
 				}
 
+				if (state.ShowCastBar) RenderPlayerCastBar(state);
+
 				float borderTop = underlayStartY - pad;
 				float borderEndY = imgui_GetCursorScreenPosY();
 
@@ -2099,6 +2136,68 @@ namespace E3Core.UI.Windows.Hud
 				//imgui_SetCursorPosY(underlayStartY);
 
 			}
+		}
+		// The cast bar's entries in the player info context menu. The docked and detached menus pass their own ids.
+		private static void RenderPlayerCastBarSettings(State_PlayerInfoWindow state, string showId, string colorId)
+		{
+			if (imgui_Checkbox(showId, state.ShowCastBar))
+				state.ShowCastBar = imgui_Checkbox_Get(showId);
+			imgui_SameLine(0);
+			imgui_Text("Cast Bar");
+
+			if (!state.ShowCastBar) return;
+
+			imgui_Text("Cast bar color picker");
+			imgui_SetNextItemWidth(150.0f);
+			float[] color = state.CastBarColor;
+			if (imgui_ColorPicker4_Float(colorId, color[0], color[1], color[2], color[3], 0))
+			{
+				float[] newColors = imgui_ColorPicker_GetRGBA_Float(colorId);
+				color[0] = newColors[0];
+				color[1] = newColors[1];
+				color[2] = newColors[2];
+				color[3] = newColors[3];
+				state.IsDirty = true;
+			}
+		}
+		// The local player's cast bar: drawn whenever it is switched on, so the window does not change size when a cast starts or ends.
+		// The bar is a quarter of a normal bar's height, centred in a row one text line high so the seconds left
+		// can sit over its middle without running into the rows around it. Nothing here allocates: the text comes
+		// from E3ImGUI.SecondsString's cache and the drawing goes straight to the draw list.
+		private static void RenderPlayerCastBar(State_PlayerInfoWindow state)
+		{
+			float x = imgui_GetCursorScreenPosX();
+			float y = imgui_GetCursorScreenPosY();
+			float width = imgui_GetContentRegionAvailX();
+			float rowHeight = imgui_GetTextLineHeight();
+			float barHeight = Math.Max(2f, imgui_GetFrameHeight() / 4f);
+
+			imgui_Internal_ItemSize(width, rowHeight, 1f);
+			imgui_Internal_ItemAdd(x, y, x + width, y + rowHeight);
+
+			float barTop = y + (rowHeight - barHeight) / 2f;
+			imgui_GetWindowDrawList_AddRectFilled(x, barTop, x + width, barTop + barHeight, imgui_GetColorU32((int)ImGuiCol.FrameBg, 1));
+
+			if (state.CastSpellID <= 0 || state.CastTotalMs <= 0) return;
+
+			Int64 castLeft = state.CastEndTimeStamp - Core.StopWatch.ElapsedMilliseconds;
+			if (castLeft < 0) castLeft = 0;
+			float fraction = 1f - (castLeft / (float)state.CastTotalMs);
+			if (fraction < 0f) fraction = 0f;
+			if (fraction > 1f) fraction = 1f;
+
+			if (fraction > 0f)
+			{
+				// Same gradient shape as the other player bars: a darker shade of the colour fading up to the colour itself.
+				float[] c = state.CastBarColor;
+				uint colorStart = GetColor(c[0] * 0.45f, c[1] * 0.45f, c[2] * 0.45f, c[3]);
+				uint colorEnd = GetColor(c[0], c[1], c[2], c[3]);
+				imgui_GetWindowDrawList_AddRectFilledMultiColor(x, barTop, x + width * fraction, barTop + barHeight, colorStart, colorEnd, colorEnd, colorStart);
+			}
+
+			string secondsLeft = E3ImGUI.SecondsString((Int32)(castLeft / 10));
+			float textWidth = imgui_CalcTextSizeX(secondsLeft);
+			imgui_GetWindowDrawList_AddText(x + (width - textWidth) / 2f, y, GetColor(255, 255, 255, 255), secondsLeft);
 		}
 		private static void RenderSpellInfo_SpellInfo(Data.Spell spell)
 		{

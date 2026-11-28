@@ -490,6 +490,12 @@ namespace E3Core.UI.Windows.Hud
 		public Int64 PreviousDiscTimeStamp = 0;
 		public String Display_ActiveDiscTimeleft = String.Empty;
 		public Decimal ActiveDiscPercentLeft = 0;
+		// The local player's cast, polled faster than the rest of the window so short casts are not missed.
+		public Int32 CastSpellID = 0;
+		public Int64 CastTotalMs = 0;
+		public Int64 CastEndTimeStamp = 0;
+		public Int64 CastLastUpdated = 0;
+		public Int64 CastUpdateInterval = 100;
 		public string DisplayPlayerInfo { get => _playerInfoDisplay; set => _playerInfoDisplay = value; }
 		public int DisplayPlayerInfo_Level { get => _playerInfoDispleyLevel; set => _playerInfoDispleyLevel = value; }
 		public Int64 PlayerInfoLastUpdated = 0;
@@ -516,6 +522,8 @@ namespace E3Core.UI.Windows.Hud
 		public bool ShowManaAsPercent { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowManaAsPercent; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowManaAsPercent = value; IsDirty = true; } }
 		public bool ShowEndAsPercent { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowEndAsPercent; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowEndAsPercent = value; IsDirty = true; } }
 		public bool ShowProgressBars { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowProgressBars; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowProgressBars = value; IsDirty = true; } }
+		public bool ShowCastBar { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowCastBar; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowCastBar = value; IsDirty = true; } }
+		public float[] CastBarColor { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_RGBA_CastBar; }
 
 		public bool IsDirty = false;
 		public string Display = "";

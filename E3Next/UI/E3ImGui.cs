@@ -4595,6 +4595,32 @@ namespace MonoCore
 			#endregion
 		}
 		private static Dictionary<Int32, String> _percentToString = new Dictionary<int, string>();
+		private static Dictionary<Int32, String> _hundredthsToSecondsString = new Dictionary<int, string>();
+
+		// "#.##s" for a time in hundredths of a second, made once per value and then reused, so a timer drawn every
+		// frame does not allocate. Casts stay well under a minute, so the cache stays at a few thousand entries.
+		public static string SecondsString(Int32 hundredths)
+		{
+			if (hundredths < 0) hundredths = 0;
+			if (_hundredthsToSecondsString.TryGetValue(hundredths, out var cached)) return cached;
+
+			Span<char> buffer = stackalloc char[16];
+			int pos = buffer.Length;
+			buffer[--pos] = 's';
+			buffer[--pos] = (char)('0' + hundredths % 10);
+			buffer[--pos] = (char)('0' + (hundredths / 10) % 10);
+			buffer[--pos] = '.';
+			int whole = hundredths / 100;
+			do
+			{
+				buffer[--pos] = (char)('0' + whole % 10);
+				whole /= 10;
+			} while (whole > 0);
+
+			string result = buffer.Slice(pos).ToString();
+			_hundredthsToSecondsString.Add(hundredths, result);
+			return result;
+		}
 
 		public static string PercentString(Int32 value)
 		{
@@ -4630,19 +4656,17 @@ namespace MonoCore
 			float progress_x = x + size_x * progress;
 			//imgui_Text($"x:{x},y:{y},size_x:{size_x},size_y:{size_y}, bgcolor:{bgColor} progress_x:{progress_x}");
 
-			string pecentString = PercentString((int)(progress * 100));
-			var sizeOfPercent= imgui_CalcTextSize(pecentString);
 			imgui_GetWindowDrawList_AddRectFilled(x, y, (x + size_x), (y + size_y), bgColor);
 			if (progress_x > 0)
 			{
-
 				imgui_GetWindowDrawList_AddRectFilledMultiColor(x, y, progress_x, (y + size_y), color_start, color_end, color_end, color_start);
-			
-				if (showpercent) imgui_GetWindowDrawList_AddText(x+(size_x/2 - (sizeOfPercent[0] / 2)), y, GetColor(255, 255, 255, 255), pecentString);
 			}
-			else
+			// Measured only when shown: imgui_CalcTextSize returns a new array on every call.
+			if (showpercent)
 			{
-				if (showpercent) imgui_GetWindowDrawList_AddText(x+(size_x/2 - (sizeOfPercent[0]/2)), y, GetColor(255, 255, 255, 255), "0%");
+				string pecentString = progress_x > 0 ? PercentString((int)(progress * 100)) : "0%";
+				var sizeOfPercent = imgui_CalcTextSize(pecentString);
+				imgui_GetWindowDrawList_AddText(x + (size_x / 2 - (sizeOfPercent[0] / 2)), y, GetColor(255, 255, 255, 255), pecentString);
 			}
 		}
 	}
