@@ -106,7 +106,7 @@ namespace E3Core.Processors
 
         private static void CheckPetSummon(ref Int32 petID)
         {
-            if (petID == 0 && E3.CharacterSettings.PetSpell.Count > 0)
+            if (petID <= 0 && E3.CharacterSettings.PetSpell.Count > 0)
             {
                 bool castPet = false;
                 //we have no pet, do we have a pet configurd to summon?               

@@ -531,28 +531,28 @@ namespace E3Core.Processors
                         doTrade = true;
                      
                     }
-                    else if (E3.GeneralSettings.AutoTrade_Guild)
+                    if (E3.GeneralSettings.AutoTrade_Guild)
                     {
                         if (MQ.Query<bool>($"${{Spawn[id {trader.ID}].Guild.Equal[${{Me.Guild}}]}}"))
                         {
                             doTrade = true;
                         }
                     }
-                    else if (E3.GeneralSettings.AutoTrade_Raid)
+                    if (E3.GeneralSettings.AutoTrade_Raid)
                     {
                         if (MQ.Query<bool>($"${{Raid.Member[{trader.DisplayName}]}}"))
                         {
                             doTrade = true;
                         }
                     }
-                    else if (E3.GeneralSettings.AutoTrade_Bots)
+                    if (E3.GeneralSettings.AutoTrade_Bots)
                     {
                         if (E3.Bots.BotsConnected().Contains(trader.CleanName))
                         {
                             doTrade = true;
                         }
                     }
-                    else if (E3.GeneralSettings.AutoTrade_Group)
+                    if (E3.GeneralSettings.AutoTrade_Group)
                     {
                         if (Basics.GroupMembersInZone.Contains(trader.ID))
                         {

@@ -2771,6 +2771,18 @@ namespace MonoCore
 					}
 				}
 			}
+			//try and assoicate pets to thir masters
+			//this could eventually be a one to many situation.
+			foreach (var spawn in _spawns)
+			{
+				if (spawn.MasterID > 0)
+				{
+					if (SpawnsByID.TryGetValue(spawn.MasterID, out var mspawn))
+					{
+						mspawn.PetID = spawn.ID;
+					}
+				}
+			}
 		}
 
 		public void AddSpawn(Spawn spawn)
@@ -3026,8 +3038,23 @@ namespace MonoCore
 						_spawnsByName.TryAdd(spawn.Name, spawn);
 					}
 				}
+				
 				SpawnsByID.TryAdd(spawn.ID, spawn);
 			}
+
+			//try and assoicate pets to thir masters
+			//this could eventually be a one to many situation.
+			foreach (var spawn in _spawns)
+			{
+				if (spawn.MasterID > 0)
+				{
+					if (SpawnsByID.TryGetValue(spawn.MasterID, out var mspawn))
+					{
+						mspawn.PetID = spawn.ID;
+					}
+				}
+			}
+
 			//clear the dictionaries and rebuild.
 			//_spawns should have fresh data now!
 			_lastRefesh = Core.StopWatch.ElapsedMilliseconds;

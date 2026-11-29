@@ -260,8 +260,22 @@ namespace MQServerClient
             _spawns = _tmpSpawnList;
             _tmpSpawnList = tmpPtr;
 
-            //_spawns should have fresh data now!
-            _lastRefesh = Core.StopWatch.ElapsedMilliseconds;
+
+			//try and assoicate pets to thir masters
+			//this could eventually be a one to many situation.
+			foreach (var spawn in _spawns)
+			{
+				if (spawn.MasterID > 0)
+				{
+					if (_spawnsByID.TryGetValue(spawn.MasterID, out var mspawn))
+					{
+						mspawn.PetID = spawn.ID;
+					}
+				}
+			}
+
+			//_spawns should have fresh data now!
+			_lastRefesh = Core.StopWatch.ElapsedMilliseconds;
 
         }
 
