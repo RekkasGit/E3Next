@@ -1766,7 +1766,10 @@ namespace E3Core.Processors
 
 			Int64 timeinMS = TimeLeftFunction(spell);
 			if (spell.Debug) _log.Write($"Buffs-Spell-{spell.CastName} timeleft:{timeinMS}", Logging.LogLevels.Error);
-			if (timeinMS < 1)
+
+			if (timeinMS < 0) return true; //this would be perma spells
+			
+			if (timeinMS ==0)
 			{
 				return false;
 			}
