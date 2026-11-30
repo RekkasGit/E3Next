@@ -387,7 +387,8 @@ namespace E3Core.Processors
                                 MQ.Delay(500);
                                 //if a bot, use afollow, else use stick
                                 string mqcommand = $"/afollow on nodoor {_followMeDistance}";
-								MQ.Cmd(mqcommand);
+                                //MQ.Cmd("/afollow debug on");
+                                MQ.Cmd(mqcommand);
                                // E3.Bots.Broadcast($"issuing command {mqcommand}");
                                 Following = true;
                             }
