@@ -1153,7 +1153,8 @@ namespace E3Core.Processors
 					{
 						if (spell.CastType == CastingType.Spell)
 						{
-							while (Casting.InGlobalCooldown())
+							// A cast in progress (a hand cast) makes every gem read as not ready, so InGlobalCooldown stays true for the whole cast: stop waiting then; CheckReady below reports the spell not ready.
+							while (Casting.InGlobalCooldown() && !Casting.IsCasting())
 							{
 								MQ.Delay(50);
 							}
@@ -1520,7 +1521,8 @@ namespace E3Core.Processors
 
 							if (willStack && spell.CastType == CastingType.Spell)
 							{
-								while (Casting.InGlobalCooldown())
+								// A cast in progress (a hand cast) makes every gem read as not ready, so InGlobalCooldown stays true for the whole cast: stop waiting then; CheckReady below reports the spell not ready.
+								while (Casting.InGlobalCooldown() && !Casting.IsCasting())
 								{
 									MQ.Delay(50);
 								}

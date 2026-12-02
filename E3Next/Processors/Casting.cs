@@ -1934,10 +1934,7 @@ namespace E3Core.Processors
 			{
 				if (E3.CurrentClass != Data.Class.Bard)
 				{
-					while (IsCasting())
-					{
-						MQ.Delay(20);
-					}
+					if (IsCasting()) return false;
 				}
 			}
 
