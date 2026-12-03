@@ -163,24 +163,47 @@ namespace E3Core.UI.Windows.Hud
 						flags = flags | (int)ImGuiWindowFlags.ImGuiWindowFlags_NoMove;
 					}
 					imgui_SetNextWindowBgAlpha(_state.WindowAlpha);
-					if (window.Begin(_state.WindowName, flags))
+
+					// The window border shows only while the mouse is over the window. ImGui draws the border
+					// inside Begin, so this uses the hover result from the previous frame. Resizing is not
+					// affected: the edges and the corner grip work whether or not the border is drawn.
+					bool open;
+					using (var borderStyle = PushStyle.Aquire())
 					{
-					
-						if (_state.IsDirty)
+						if (!_state.Hovered) borderStyle.PushStyleVarFloat((int)ImGuiStyleVar.WindowBorderSize, 0f);
+						open = window.Begin(_state.WindowName, flags);
+					}
+					if (open)
+					{
+						// A child filling the window, so IsItemHovered after it tells whether the mouse is
+						// anywhere over the window's content. There is no IsWindowHovered binding.
+						// Its background is transparent so the window's own alpha shows through.
+						using (var childStyle = PushStyle.Aquire())
+						using (var content = ImGUIChild.Aquire())
 						{
-							if (imgui_Button("Save"))
-							{	
-								E3.CharacterSettings.SaveData();
-								_state.IsDirty = false;
+							childStyle.PushStyleColor((int)ImGuiCol.ChildBg, 0f, 0f, 0f, 0f);
+							if (content.BeginChild("##CastingHudContent", 0, 0, ImGuiChildFlags.None, 0))
+							{
+								if (_state.IsDirty)
+								{
+									if (imgui_Button("Save"))
+									{
+										E3.CharacterSettings.SaveData();
+										_state.IsDirty = false;
+									}
+								}
+								var entries = _state.TableRows;
+								if (entries.Count == 0)
+								{
+									imgui_TextColored(0.7f, 0.7f, 0.7f, 1.0f, "No connected bots detected.");
+								}
+								else
+								{
+									RenderBotCastingGrid(entries);
+								}
 							}
 						}
-						var entries = _state.TableRows;
-						if (entries.Count == 0)
-						{
-							imgui_TextColored(0.7f, 0.7f, 0.7f, 1.0f, "No connected bots detected.");
-							return;
-						}
-						RenderBotCastingGrid(entries);
+						_state.Hovered = imgui_IsItemHovered();
 					}
 				}
 			}
@@ -427,6 +450,7 @@ namespace E3Core.UI.Windows.Hud
 			public string WindowName  = $"E3 Casting Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			
 			public bool IsDirty = false;
+			public bool Hovered = false;
 			public List<TableRow> TableRows = new List<TableRow>();
 
 			public Int64 LastUpdated = 0;

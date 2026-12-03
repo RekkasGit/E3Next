@@ -84,7 +84,8 @@ namespace E3Core.UI.Windows.Hud
 				{
 					imgui_SetNextWindowBgAlpha(state.WindowAlpha);
 					
-					int flags = (int)ImGuiWindowFlags.ImGuiWindowFlags_NoTitleBar;
+					// No scroll bar; the mouse wheel still scrolls the list when it is longer than the window.
+					int flags = (int)ImGuiWindowFlags.ImGuiWindowFlags_NoTitleBar | (int)ImGuiWindowFlags.ImGuiWindowFlags_NoScrollbar;
 					if (state.Locked)
 					{
 						flags = flags | (int)ImGuiWindowFlags.ImGuiWindowFlags_NoMove;
