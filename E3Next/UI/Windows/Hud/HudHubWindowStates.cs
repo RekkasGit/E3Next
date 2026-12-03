@@ -1,19 +1,13 @@
 ﻿using E3Core.Processors;
-using E3Core.Settings;
 using E3Core.Utility;
-using Google.Protobuf.WellKnownTypes;
-using Microsoft.SqlServer.Server;
 using MonoCore;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Numerics;
-using System.Runtime.CompilerServices;
 using static E3Core.UI.Windows.Hud.HudHubWindow;
-using static E3Core.UI.Windows.Hud.State_SongWindow;
 using static MonoCore.E3ImGUI;
-using static System.Windows.Forms.AxHost;
+
 
 namespace E3Core.UI.Windows.Hud
 {
@@ -25,7 +19,7 @@ namespace E3Core.UI.Windows.Hud
 			//set all initial windows to not show
 			if (Core._MQ2MonoVersion >= 0.422m) ClearWindows();
 		}
-		private State_HubWindow _hubWindowState = new State_HubWindow();
+		private State_PartyWindow _partyWindowState = new State_PartyWindow();
 		private State_XTargetWindow _xtargetWindowState = new State_XTargetWindow();
 
 		private State_BuffWindow _buffWindowState = new State_BuffWindow();
@@ -42,9 +36,9 @@ namespace E3Core.UI.Windows.Hud
 		public T GetState<T>()
 		{
 			var type = typeof(T);
-			if (type == typeof(State_HubWindow))
+			if (type == typeof(State_PartyWindow))
 			{
-				return (T)(object)_hubWindowState;
+				return (T)(object)_partyWindowState;
 			}
 			if (type == typeof(State_XTargetWindow))
 			{
@@ -101,10 +95,10 @@ namespace E3Core.UI.Windows.Hud
 	{
 		public string WindowName;
 		public bool IsInitlized = false;
-		public Boolean Show = true;
+		public Boolean Show = false;
 		public bool IsDirty = false;
 	}
-	public class State_HubWindow : State_BaseWindow
+	public class State_PartyWindow : State_BaseWindow
 	{
 		public HashSet<String> GroupMembersAdded = new HashSet<string>();
 		
@@ -124,9 +118,6 @@ namespace E3Core.UI.Windows.Hud
 		public bool DisplayHPBar { get => E3.CharacterSettings.E3Hud_Hub_DisplayHPBar; set { E3.CharacterSettings.E3Hud_Hub_DisplayHPBar = value; IsDirty = true; } }
 		public string LeftClickAction { get => E3.CharacterSettings.E3Hud_Hub_LeftClickAction; set { E3.CharacterSettings.E3Hud_Hub_LeftClickAction = value; IsDirty = true; } }
 		public bool ShowTickTimer { get => E3.CharacterSettings.E3Hud_Hub_ShowTickTimer; set { E3.CharacterSettings.E3Hud_Hub_ShowTickTimer = value; IsDirty = true; } }
-		public bool ShowHotButtons { get => E3.CharacterSettings.E3Hud_Hub_ShowHotButtons; set { E3.CharacterSettings.E3Hud_Hub_ShowHotButtons = value; IsDirty = true; } }
-		public bool ShowPlayerInfo { get => E3.CharacterSettings.E3Hud_Hub_ShowPlayerInfo; set { E3.CharacterSettings.E3Hud_Hub_ShowPlayerInfo = value; IsDirty = true; } }
-		public bool ShowTargetInfo { get => E3.CharacterSettings.E3Hud_Hub_ShowTargetInfo; set { E3.CharacterSettings.E3Hud_Hub_ShowTargetInfo = value; IsDirty = true; } }
 		public float[] NameColor { get => E3.CharacterSettings.E3Hud_Hub_RGBA_NameColor;  }
 		public float[] HealthBarColor { get => E3.CharacterSettings.E3Hud_Hub_RGBA_HealthBar; }
 		public float[] PetHealthBarColor { get => E3.CharacterSettings.E3Hud_Hub_RGBA_PetHealthBar; }
@@ -147,10 +138,10 @@ namespace E3Core.UI.Windows.Hud
 		public string SelectedToonName = String.Empty;
 		
 
-		public State_HubWindow()
+		public State_PartyWindow()
 		{
-			if(Core.CurrentClient== Core.ClientBuild.HailStone) WindowName= $"E3 Main Hud";
-			else WindowName = $"E3 Main Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
+			if(Core.CurrentClient== Core.ClientBuild.HailStone) WindowName = $"E3 Party Hud";
+			else WindowName = $"E3 Party Hud - {E3.CurrentName}-{E3.CurrentClass.ToString()}-{E3.ServerName}";
 			IsDirty = false;
 			Show = false;
 		}
@@ -235,7 +226,6 @@ namespace E3Core.UI.Windows.Hud
 
 		public ConcurrentDictionary<Int32, BuffCacheEntry> BuffCache = new ConcurrentDictionary<int, BuffCacheEntry>();
 		public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Hub_Buff_Alpha; set { E3.CharacterSettings.E3Hud_Hub_Buff_Alpha = value; IsDirty = true; } }
-		public bool Detached { get => E3.CharacterSettings.E3Hud_Hub_Buff_Detached; set { E3.CharacterSettings.E3Hud_Hub_Buff_Detached = value; IsDirty = true; } }
 		public string SelectedFont { get => E3.CharacterSettings.E3Hud_Hub_Buff_SelectedFont; set { E3.CharacterSettings.E3Hud_Hub_Buff_SelectedFont = value; IsDirty = true; } }
 		public Int32 SelectedFontSize { get => E3.CharacterSettings.E3Hud_Hub_Buff_SelectedFontSize; set { E3.CharacterSettings.E3Hud_Hub_Buff_SelectedFontSize = value; IsDirty = true; } }
 
@@ -301,7 +291,6 @@ namespace E3Core.UI.Windows.Hud
 
 		public ConcurrentDictionary<Int32, BuffCacheEntry> BuffCache = new ConcurrentDictionary<int, BuffCacheEntry>();
 		public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_Alpha; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_Alpha = value; IsDirty = true; } }
-		public bool Detached { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_Detached; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_Detached = value; IsDirty = true; } }
 		public string SelectedFont { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_SelectedFont; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_SelectedFont = value; IsDirty = true; } }
 		public Int32 SelectedFontSize { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_SelectedFontSize; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_SelectedFontSize = value; IsDirty = true; } }
 
@@ -351,11 +340,9 @@ namespace E3Core.UI.Windows.Hud
 	}
 	public class State_SongWindow : State_BaseWindow
 	{
-		private bool _detached = false;
 		private float _windowAlpha = 0.8f;
 
 		public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Hub_Song_Alpha; set { E3.CharacterSettings.E3Hud_Hub_Song_Alpha = value; IsDirty = true; } }
-		public bool Detached { get => E3.CharacterSettings.E3Hud_Hub_Song_Detached; set { E3.CharacterSettings.E3Hud_Hub_Song_Detached = value; IsDirty = true; } }
 		public string SelectedFont { get => E3.CharacterSettings.E3Hud_Hub_Song_SelectedFont; set { E3.CharacterSettings.E3Hud_Hub_Song_SelectedFont = value; IsDirty = true; } }
 		public Int32 SelectedFontSize { get => E3.CharacterSettings.E3Hud_Hub_Song_SelectedFontSize; set { E3.CharacterSettings.E3Hud_Hub_Song_SelectedFontSize = value; IsDirty = true; } }
 
@@ -399,7 +386,6 @@ namespace E3Core.UI.Windows.Hud
 	{	
 		
 		public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Hub_HotButtons_Alpha; set { E3.CharacterSettings.E3Hud_Hub_HotButtons_Alpha = value; IsDirty = true; } }
-		public bool Detached { get => E3.CharacterSettings.E3Hud_Hub_HotButtons_Detached; set { E3.CharacterSettings.E3Hud_Hub_HotButtons_Detached = value; IsDirty = true; } }
 		public string SelectedFont { get => E3.CharacterSettings.E3Hud_Hub_HotButtons_SelectedFont; set { E3.CharacterSettings.E3Hud_Hub_HotButtons_SelectedFont = value; IsDirty = true; } }
 		public Int32 SelectedFontSize { get => E3.CharacterSettings.E3Hud_Hub_HotButtons_SelectedFontSize; set { E3.CharacterSettings.E3Hud_Hub_HotButtons_SelectedFontSize = value; IsDirty = true; } }
 
@@ -475,7 +461,6 @@ namespace E3Core.UI.Windows.Hud
 		public Int32 SelectedFontSize { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_SelectedFontSize; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_SelectedFontSize = value; IsDirty = true; } }
 
 		public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Alpha; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Alpha = value; IsDirty = true; } }
-		public bool Detached { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Detached; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Detached = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Locked; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Locked = value; IsDirty = true; } }
 		public string DisplayHPCurrent = String.Empty;
 		public string DisplayHPMax = String.Empty;
@@ -525,7 +510,6 @@ namespace E3Core.UI.Windows.Hud
 		public bool ShowCastBar { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowCastBar; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_ShowCastBar = value; IsDirty = true; } }
 		public float[] CastBarColor { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_RGBA_CastBar; }
 
-		public bool IsDirty = false;
 		public string Display = "";
 		public State_PlayerInfoWindow()
 		{
@@ -575,7 +559,6 @@ namespace E3Core.UI.Windows.Hud
 		public Int32 SelectedFontSize { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_SelectedFontSize; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_SelectedFontSize = value; IsDirty = true; } }
 		
 		public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_Alpha; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_Alpha = value; IsDirty = true; } }
-		public bool Detached { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_Detached; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_Detached = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_Locked; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_Locked = value; IsDirty = true; } }
 		// 0=off (con-colored text), 1=border around name, 2=border around name+HP
 		public int ConColorBorder { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_ConColorBorder; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_ConColorBorder = value; IsDirty = true; } }

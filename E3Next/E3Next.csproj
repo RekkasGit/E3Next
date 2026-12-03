@@ -209,9 +209,17 @@
     <Compile Include="UI\Windows\CharacterSettings\CharacterSettingsWindow.cs" />
     <Compile Include="UI\Windows\CharacterSettings\CharacterSettingsWindowHelpers.cs" />
     <Compile Include="UI\Windows\CharacterSettings\CharacterSettingsWindowStates.cs" />
+    <Compile Include="UI\Windows\Hud\HudBuffWindow.cs" />
+    <Compile Include="UI\Windows\Hud\HudButtonsWindow.cs" />
     <Compile Include="UI\Windows\Hud\HudCastingWindow.cs" />
     <Compile Include="UI\Windows\Hud\HudHubWindow.cs" />
     <Compile Include="UI\Windows\Hud\HudHubWindowStates.cs" />
+    <Compile Include="UI\Windows\Hud\HudPartyWindow.cs" />
+    <Compile Include="UI\Windows\Hud\HudPetWindow.cs" />
+    <Compile Include="UI\Windows\Hud\HudPlayerWindow.cs" />
+    <Compile Include="UI\Windows\Hud\HudSongWindow.cs" />
+    <Compile Include="UI\Windows\Hud\HudTargetWindow.cs" />
+    <Compile Include="UI\Windows\Hud\HudXTargetWindow.cs" />
     <Compile Include="UI\Windows\MemStats\MemoryStatsWindow.cs" />
     <Compile Include="UI\Windows\NetworkingStats\NetStatWindow.cs" />
     <Compile Include="Utility\ArrayBufferPool.cs" />
