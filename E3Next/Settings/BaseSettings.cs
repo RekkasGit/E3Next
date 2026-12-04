@@ -22,7 +22,7 @@ namespace E3Core.Settings
 
         protected static string _settingsFolder = @"\e3 Macro Inis\";
         protected static string _botFolder = @"\e3 Bot Inis\";
-
+        protected static string _botpath = String.Empty;
         public DateTime _fileLastModified;
         public DateTime _fileLastModified_UI;
         public string _fileLastModifiedFileName;
@@ -33,13 +33,20 @@ namespace E3Core.Settings
 		
 		static BaseSettings()
         {
-			
+			if(Core.CurrentClient== Core.ClientBuild.HailStone)
+            {
+                _settingsFolder = @"\e3" + _settingsFolder;
+                _botFolder = @"\e3" + _botFolder;
+			}
 
+            _botpath = _configFolder + _botFolder;
+
+            if(!System.IO.Directory.Exists(_botpath)) System.IO.Directory.CreateDirectory(_botpath);
 
 		}
         public static string GetBotPath()
         {
-            return _configFolder + _botFolder;
+            return _botpath;
         }
         public static string GetBotFilePath(string fileName)
         {
