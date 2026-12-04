@@ -480,7 +480,8 @@ namespace E3Core.UI.Windows.Hud
 		public Int64 CastTotalMs = 0;
 		public Int64 CastEndTimeStamp = 0;
 		public Int64 CastLastUpdated = 0;
-		public Int64 CastUpdateInterval = 100;
+		public const Int64 CastUpdateInterval_Initial = 100;
+		public Int64 CastUpdateInterval = CastUpdateInterval_Initial;
 		public string DisplayPlayerInfo { get => _playerInfoDisplay; set => _playerInfoDisplay = value; }
 		public int DisplayPlayerInfo_Level { get => _playerInfoDispleyLevel; set => _playerInfoDispleyLevel = value; }
 		public Int64 PlayerInfoLastUpdated = 0;

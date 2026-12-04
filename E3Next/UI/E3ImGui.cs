@@ -1796,6 +1796,7 @@ namespace MonoCore
 		{
 			public static int Version = 19300;   // IMGUI_VERSION_NUM: 19300 is 1.93.0, 19250 is 1.92.5
 			public static bool Docking = false;  // the docking branch (IMGUI_HAS_DOCK)
+			public static bool KeepWindows = false; // HSMono can keep a window as drawn (imgui_KeepWindows)
 
 			// Asks the plugin which Dear ImGui it draws with, then sets every enum below for it. Call it once from
 			// OnInit, before any window is drawn.
@@ -1811,7 +1812,21 @@ namespace MonoCore
 					Version = 19250;
 					Docking = true;
 				}
+				try
+				{
+					QueryKeep();
+				}
+				catch (Exception)
+				{
+					KeepWindows = false; // MQ2Mono, or an HSMono before kept windows: every window drawn every frame
+				}
 				InitAll(Version, Docking);
+			}
+
+			[MethodImpl(MethodImplOptions.NoInlining)]
+			static void QueryKeep()
+			{
+				KeepWindows = imgui_KeepSupported();
 			}
 
 			// Its own method: a missing internal call throws when the method calling it runs, which Init catches.
@@ -3424,6 +3439,17 @@ namespace MonoCore
 		public extern static int imgui_GetVersionNum();   // IMGUI_VERSION_NUM, e.g. 19300
 		[MethodImpl(MethodImplOptions.InternalCall)]
 		public extern static bool imgui_HasDocking();
+		// HSMono's own (not in MQ2Mono): a registered window's drawing kept for a while instead of drawn again
+		// (RegisterWindow's keepMs). RecordBegin/RecordEnd around its draw note the ImGui windows it began; KeepWindows
+		// begins them again as Dear ImGui last drew them and answers true, or false when it must be drawn.
+		[MethodImpl(MethodImplOptions.InternalCall)]
+		public extern static bool imgui_KeepSupported();
+		[MethodImpl(MethodImplOptions.InternalCall)]
+		public extern static void imgui_RecordBegin(string key);
+		[MethodImpl(MethodImplOptions.InternalCall)]
+		public extern static void imgui_RecordEnd(string key);
+		[MethodImpl(MethodImplOptions.InternalCall)]
+		public extern static bool imgui_KeepWindows(string key, int keepMs);
 		[MethodImpl(MethodImplOptions.InternalCall)]
 		public extern static bool imgui_BeginPopupContextItem(string id, int flags);
 		[MethodImpl(MethodImplOptions.InternalCall)]
@@ -4001,12 +4027,39 @@ namespace MonoCore
 			{
 				foreach (var pair in RegisteredWindows)
 				{
-					pair.Value.Invoke();
+					// A window registered with a keep time (its data refreshes no faster) keeps its last drawing that
+					// long under HSMono instead of being drawn on every refresh. HSMono draws it anyway when it must
+					// (hovered, clicked, a popup open, the fonts or the screen changed), and asks the client to repaint
+					// when the time is up. No RecordEnd after a draw that throws: it is drawn again next time.
+					int keepMs;
+					if (ImGuiVersion.KeepWindows && WindowKeepMs.TryGetValue(pair.Key, out keepMs) && keepMs > 0)
+					{
+						if (imgui_KeepWindows(pair.Key, keepMs)) continue;
+						imgui_RecordBegin(pair.Key);
+						pair.Value.Invoke();
+						imgui_RecordEnd(pair.Key);
+					}
+					else
+					{
+						pair.Value.Invoke();
+					}
 				}
 
 			}
 		}
 		public static ConcurrentDictionary<string, Action> RegisteredWindows = new ConcurrentDictionary<string, Action>();
+		// windowName -> how long its drawing may be kept (RegisterWindow's keepMs), for those registered with one
+		public static ConcurrentDictionary<string, int> WindowKeepMs = new ConcurrentDictionary<string, int>();
+
+		// As RegisterWindow, with a keep time: how long the window's last drawing may stand before it is drawn again.
+		// Give it the interval its data refreshes at (a window that reads its data every 250 ms draws the same thing
+		// in between). Under MQ2Mono, or 0, it is drawn every frame as before. A window whose drawing moves on its own
+		// (a timer counting down every frame, an animation) wants a short one or none.
+		public static void RegisterWindow(string windowName, Action method, int keepMs)
+		{
+			RegisterWindow(windowName, method);
+			if (keepMs > 0) WindowKeepMs[windowName] = keepMs;
+		}
 
 		//super simple registered method. no unregister, will add one if needed later.
 		public static void RegisterWindow(string windowName, Action method, string description = "", [CallerMemberName] string memberName = "", [CallerFilePath] string fileName = "", [CallerLineNumber] int lineNumber = 0)

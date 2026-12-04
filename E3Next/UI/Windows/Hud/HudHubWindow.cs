@@ -17,6 +17,8 @@ namespace E3Core.UI.Windows.Hud
 	{
 		private static bool _windowInitialized = false;
 		private static bool _imguiContextReady = false;
+		// How long a hub window with no update interval of its own keeps its drawing under HSMono (RegisterWindow).
+		private const int DefaultKeepMs = 250;
 
 		private static IMQ MQ = E3.MQ;
 		private static ISpawns _spawns = E3.Spawns;
@@ -99,16 +101,20 @@ namespace E3Core.UI.Windows.Hud
 			var peerAAState = _state.GetState<State_PeerAAWindow>();
 			var spellInfoState = _state.GetState<State_SpellInfoWindow>();
 
-			E3ImGUI.RegisterWindow(partyState.WindowName, RenderPartyWindow);
-			E3ImGUI.RegisterWindow(buttonState.WindowName, RenderButtonsWindow);
-			E3ImGUI.RegisterWindow(playerState.WindowName, RenderPlayerWindow);
-			E3ImGUI.RegisterWindow(targetState.WindowName, RenderTargetWindow);
-			E3ImGUI.RegisterWindow(buffState.WindowName, RenderBuffWindow);
-			E3ImGUI.RegisterWindow(songState.WindowName, RenderSongWindow);
-			E3ImGUI.RegisterWindow(petState.WindowName, RenderPetWindow);
-			E3ImGUI.RegisterWindow(xtargetState.WindowName, RenderXTargetInfo);
-			E3ImGUI.RegisterWindow(peerAAState.WindowName, RenderPeerAAWindow_Standalone);
-			E3ImGUI.RegisterWindow(spellInfoState.WindowName, RenderSpellInfo_Standalone);
+			// Each kept (under HSMono) for as long as its data goes unread: the state's own update interval, the
+			// shortest where it reads two kinds; DefaultKeepMs for a window with none of its own.
+			E3ImGUI.RegisterWindow(partyState.WindowName, RenderPartyWindow, (int)partyState.LastUpdateInterval);
+			E3ImGUI.RegisterWindow(buttonState.WindowName, RenderButtonsWindow, DefaultKeepMs);
+			E3ImGUI.RegisterWindow(playerState.WindowName, RenderPlayerWindow,
+				(int)Math.Min(playerState.CastUpdateInterval, playerState.PlayerInfoUpdateInterval));
+			E3ImGUI.RegisterWindow(targetState.WindowName, RenderTargetWindow,
+				(int)Math.Min(targetState.TargetInfoUpdateInterval, targetState.TargetBuffUpdateInterval));
+			E3ImGUI.RegisterWindow(buffState.WindowName, RenderBuffWindow, (int)buffState.LastUpdateInterval);
+			E3ImGUI.RegisterWindow(songState.WindowName, RenderSongWindow, DefaultKeepMs);
+			E3ImGUI.RegisterWindow(petState.WindowName, RenderPetWindow, (int)petState.LastUpdateInterval);
+			E3ImGUI.RegisterWindow(xtargetState.WindowName, RenderXTargetInfo, (int)xtargetState.LastUpdateInterval);
+			E3ImGUI.RegisterWindow(peerAAState.WindowName, RenderPeerAAWindow_Standalone, (int)peerAAState.UpdateInterval);
+			E3ImGUI.RegisterWindow(spellInfoState.WindowName, RenderSpellInfo_Standalone, DefaultKeepMs);
 
 			RegisterToggleCommand("/e3hud_party", partyState, "toggle the party window");
 			RegisterToggleCommand("/e3hud_buttons", buttonState, "toggle the hot buttons window");

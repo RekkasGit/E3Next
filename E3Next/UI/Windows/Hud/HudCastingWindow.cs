@@ -29,7 +29,8 @@ namespace E3Core.UI.Windows.Hud
 		public static void Init()
 		{
 		
-			E3ImGUI.RegisterWindow(_state.WindowName, RenderBotCastingWindow);
+			// Kept (under HSMono) between its data's reads (CheckRefresh).
+			E3ImGUI.RegisterWindow(_state.WindowName, RenderBotCastingWindow, (int)_state.UpdateInterval);
 
 			EventProcessor.RegisterCommand("/e3hud_casting", (x) =>
 			{

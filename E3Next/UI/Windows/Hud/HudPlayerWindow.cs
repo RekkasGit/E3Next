@@ -28,10 +28,15 @@ namespace E3Core.UI.Windows.Hud
 			Int32 spellID = MQ.Query<Int32>("${Me.Casting.ID}");
 			if (spellID <= 0)
 			{
+				//no spell casting, put this window back to its defaults.
+				WindowKeepMs[state.WindowName] = (int)Math.Min(state.CastUpdateInterval, state.PlayerInfoUpdateInterval);
 				state.CastSpellID = 0;
 				state.CastTotalMs = 0;
 				return;
 			}
+			//start refreshing this window faster
+			WindowKeepMs[state.WindowName]=20;
+		
 			Int64 now = Core.StopWatch.ElapsedMilliseconds;
 			Int64 left = MQ.Query<Int32>("${Me.CastTimeLeft}");
 			if (left < 0) left = 0;

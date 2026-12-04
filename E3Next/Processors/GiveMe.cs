@@ -455,7 +455,7 @@ namespace E3Core.Processors
 						//lets tell everyone else to destroy their items and destroy our own.
                         if(islore)
                         {
-							E3.Bots.BroadcastCommandToGroup($"/E3DestroyNoRent \"{whatToGive}\"");
+							E3.Bots.BroadcastCommandToGroupZone($"/E3DestroyNoRent \"{whatToGive}\"");
 							e3util.DeleteNoRentItem(whatToGive);
 							MQ.Delay(2000);
 
