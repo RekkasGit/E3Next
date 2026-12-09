@@ -1078,29 +1078,26 @@ namespace E3Core.Processors
 			if (Core.CurrentClient == Core.ClientBuild.HailStone)
 			{
 				//Hailstone runs on Windows, Linux and macOS, so no hard-coded separators.
-				//HSMono loads e3.dll from its per-character copy, e.g.
-				//  C:\Projects\EQ\hailstone-client\build\x64\hailstone\plugins\HSMono\macros\e3\characters\Rekka\e3.dll
-				//  or /home/me/hailstone/plugins/hsmono/macros/e3/characters/Rekka/e3.dll
-				//(older HSMono: macros/e3/Rekka/e3.dll). The copy holds files only, so the native libraries are found in
-				//libs/ beside the originals: <...>/macros/e3/libs/64bit/. The add-on ships them there.
+				//HSMono loads e3.dll from its per-character copy, <e3 folder>/characters/<character>/e3.dll, e.g.
+				//  C:\Projects\EQ\hailstone-client\build\x64\hailstone\plugins\HSMono\apps\e3\characters\Rekka\e3.dll
+				//  or /home/me/hailstone/plugins/hsmono/apps/e3/characters/Rekka/e3.dll
+				//The copy holds files only, so the native libraries are found in libs/ beside the originals:
+				//<e3 folder>/libs/64bit/. The add-on ships them there.
 				var assembly = Assembly.GetExecutingAssembly();
 				//CodeBase, as before: it is where e3.dll was loaded from, even if the runtime shadow-copies it
 				string dllFullPath = String.IsNullOrEmpty(assembly.CodeBase) ? assembly.Location : new Uri(assembly.CodeBase).LocalPath;
 				string dllFolder = Path.GetDirectoryName(dllFullPath);
 
-				//The e3 folder: the path up to and including its macros/e3 part (a whole folder name, not macros/e3next);
-				//the dll's own folder when it was loaded from elsewhere.
-				string e3Folder = Path.DirectorySeparatorChar + "macros" + Path.DirectorySeparatorChar + "e3";
+				//The e3 folder: two up from a copy in characters/<character>/, else the dll's own folder (loaded from
+				//the e3 folder itself). Found by HSMono's characters/ alone, not by the name of the folder HSMono keeps its
+				//scripts in, so that name can change without e3.
 				string e3Root = dllFolder;
-				for (Int32 at = dllFolder.IndexOf(e3Folder, StringComparison.OrdinalIgnoreCase); at >= 0;
-					at = dllFolder.IndexOf(e3Folder, at + 1, StringComparison.OrdinalIgnoreCase))
+				DirectoryInfo characterFolder = new DirectoryInfo(dllFolder);
+				DirectoryInfo charactersFolder = characterFolder.Parent;
+				if (charactersFolder != null && charactersFolder.Parent != null &&
+					String.Equals(charactersFolder.Name, "characters", StringComparison.OrdinalIgnoreCase))
 				{
-					Int32 end = at + e3Folder.Length;
-					if (end == dllFolder.Length || dllFolder[end] == Path.DirectorySeparatorChar)
-					{
-						e3Root = dllFolder.Substring(0, end);
-						break;
-					}
+					e3Root = charactersFolder.Parent.FullName;
 				}
 
 				_libPath = Path.Combine(e3Root, "libs", Environment.Is64BitProcess ? "64bit" : "32bit") + Path.DirectorySeparatorChar;
