@@ -23,7 +23,7 @@ namespace E3Core.UI.Windows.Hud
 
 			Int32 targetID = MQ.Query<Int32>("${Target.ID}");
 
-			if (targetID == 0)
+			if (targetID <1)
 			{
 				state.HasTarget = false;
 				state.TargetID = 0;
