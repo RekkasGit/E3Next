@@ -1,0 +1,3 @@
+# Shows commits under one name, whatever name they were made with (git log, shortlog, blame). GitHub does not
+# read this file; it links commits to accounts by their email.
+RekkasGit <livermana@gmail.com>
