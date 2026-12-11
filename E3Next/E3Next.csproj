@@ -250,16 +250,28 @@
       <SubType>Designer</SubType>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\BuildDate.txt" />
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>powershell.exe $(ProjectDir)CopyToEQFolder.ps1</PostBuildEvent>
   </PropertyGroup>
-  <PropertyGroup>
-    <PreBuildEvent>echo %25date%25 %25time%25 &gt; "$(ProjectDir)\Resources\BuildDate.txt"</PreBuildEvent>
-  </PropertyGroup>
+  <!-- The build date, as an assembly attribute in a file generated under obj\ (Setup.BuildDate reads it), so a build
+       changes nothing in the source tree. Invariant format: %date% followed the machine's region settings. -->
+  <ItemGroup>
+    <E3BuildDateAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BuildDate</_Parameter1>
+      <_Parameter2>$([System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm:ss"))</_Parameter2>
+    </E3BuildDateAttribute>
+  </ItemGroup>
+  <Target Name="E3BuildDate" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <E3BuildDateFile>$(IntermediateOutputPath)BuildDate.g.cs</E3BuildDateFile>
+    </PropertyGroup>
+    <WriteCodeFragment Language="C#" OutputFile="$(E3BuildDateFile)" AssemblyAttributes="@(E3BuildDateAttribute)" />
+    <ItemGroup>
+      <Compile Include="$(E3BuildDateFile)" />
+      <FileWrites Include="$(E3BuildDateFile)" />
+    </ItemGroup>
+  </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>

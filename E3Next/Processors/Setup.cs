@@ -94,8 +94,9 @@ namespace E3Core.Processors
                 {
                     _serverNameForIni = "Lazarus";
                 }
-				BuildDate = Properties.Resources.BuildDate;
-				BuildDate = BuildDate.Replace("\r\n", "");
+				//written at build time into an attribute (E3Next.csproj, target E3BuildDate)
+				BuildDate = typeof(Setup).Assembly.GetCustomAttributes(typeof(AssemblyMetadataAttribute), false)
+					.Cast<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "BuildDate")?.Value ?? String.Empty;
 
 				if(Core.CurrentClient== Core.ClientBuild.HailStone)
 				{
