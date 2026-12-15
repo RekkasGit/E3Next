@@ -51,12 +51,26 @@ namespace E3Core.Settings.FeatureSettings
         public void LoadData()
         {
             string fileName = GetSettingsFilePath("Tribute Settings.ini");
+            CreateIfMissing(fileName);
             FileIniDataParser fileIniData = e3util.CreateIniParser();
             var parsedData = fileIniData.ReadFile(fileName);
             _tributeData = parsedData.Sections.SelectMany(s => s.Keys).Where(w => !w.KeyName.Contains("is for"))
                 .ToDictionary(k => k.KeyName, v => string.Equals(v.Value, "On", StringComparison.OrdinalIgnoreCase));
             _fileLastModifiedFileName = fileName;
             _fileLastModified = System.IO.File.GetLastWriteTime(fileName);
+        }
+
+        //A fresh config folder has no Tribute Settings.ini. Start it empty: every zone is Off
+        //until it is first seen, and ToggleTribute saves it then.
+        private void CreateIfMissing(string fileName)
+        {
+            if (System.IO.File.Exists(fileName)) return;
+            if (!System.IO.Directory.Exists(_configFolder + _settingsFolder))
+            {
+                System.IO.Directory.CreateDirectory(_configFolder + _settingsFolder);
+            }
+            _log.Write($"Creating new tribute data file:{fileName}");
+            System.IO.File.WriteAllText(fileName, string.Empty);
         }
 
         public void ToggleTribute()
@@ -105,6 +119,7 @@ namespace E3Core.Settings.FeatureSettings
         public void SaveData(string zoneName, bool useTribute)
         {
             string fileName = GetSettingsFilePath("Tribute Settings.ini");
+            CreateIfMissing(fileName);
             FileIniDataParser fileIniData = e3util.CreateIniParser();
             fileIniData.Parser.Configuration.AllowDuplicateKeys = false;
             fileIniData.Parser.Configuration.OverrideDuplicateKeys = false;
