@@ -73,6 +73,14 @@ namespace E3Core.Settings
            string configFile = _configFolder + _settingsFolder + fileName;
             return configFile;
         }
+        //For a SQLite database. Mono.Data.Sqlite turns every ',' in a connection string into ';'
+        //before it parses it (quoting does not help), so a server name such as
+        //"Custom_Zones,_Vendors" would cut the Data Source short. Only the file name is cleaned;
+        //the bot ini names keep the server name as it is.
+        public static string GetDatabaseFilePath(string fileName)
+        {
+            return GetSettingsFilePath(fileName.Replace(',', '_').Replace(';', '_'));
+        }
         public String ToStringFields()
         {
             String output = "";

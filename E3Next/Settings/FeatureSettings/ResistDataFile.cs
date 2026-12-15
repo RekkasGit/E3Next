@@ -52,7 +52,7 @@ namespace E3Core.Settings.FeatureSettings
 		public ResistDataFile()
 		{
 			RegisterEvents();
-			fileName = GetSettingsFilePath($"E3Resist_{E3.ServerName}.db");
+			fileName = GetDatabaseFilePath($"E3Resist_{E3.ServerName}.db");
 		}
 		public bool ShouldSkip(Spell spell, Spawn s)
 		{

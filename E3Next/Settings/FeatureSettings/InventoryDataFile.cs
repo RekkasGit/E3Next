@@ -76,7 +76,7 @@ namespace E3Core.Settings.FeatureSettings
 		}
 		public void SaveData()
 		{
-			string fileName = GetSettingsFilePath($"Inventory_{E3.CurrentName}_{E3.ServerName}.db");
+			string fileName = GetDatabaseFilePath($"Inventory_{E3.CurrentName}_{E3.ServerName}.db");
 
 			try
 			{
