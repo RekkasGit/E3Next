@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Makes E3Next's Hailstone add-on files for a GitHub release, from a built E3 folder.
+r"""Makes E3Next's Hailstone add-on files for a GitHub release, from a built E3 folder.
 
-  python tools/hailstone_release.py --key <secret-key-file>
+  python tools/hailstone_release.py
   python tools/hailstone_release.py --unsigned --from <e3 folder> --version 1.55.3
 
+The version is E3Next's AssemblyFileVersion, the E3 folder E3BuildDest, and the manifest is signed with
+author.key in ~/hailstone-keys (%USERPROFILE%\hailstone-keys on Windows; --keys for another folder), made the
+first time. Keep that key once E3 is released: players' clients accept updates only under the key it was first
+signed with.
+
 Hailstone runs E3 inside the HSMono plugin, as a hosted add-on: the add-on manager installs it into
-plugins/hsmono/apps/e3/. This writes, into hailstone-release/<version>/:
+plugins/hsmono/apps/e3/. This writes, into hailstone-release/<version>/release/:
 
   e3-<version>.zip              for any platform: E3's .NET assemblies and data (Linux and macOS, where Mono uses the
                                 system's libsqlite3)
   e3-<version>-windows-x64.zip  the same, and libs/64bit/sqlite3.dll (the client installs one package: the player's
                                 platform's, else the "any" one, so this one is whole)
-  hailstone-addon.txt           the manifest, made by the Hailstone client's tools/make_addon.py, signed with --key
+  hailstone-addon.txt           the manifest, signed
 
 Upload all three to the E3Next release beside e3.zip (MacroQuest's, unchanged). The client reads the newest
 release's hailstone-addon.txt, so every release from now on carries these three files.
@@ -23,7 +28,8 @@ use (every .dll that E3.dll does not reach through its assembly references, with
 MacroQuest's zips (e3.zip, config.zip) and HSMono's per-character copies (characters/).
 
 Needs a checkout of the Hailstone client (--client, default HAILSTONE_CLIENT, else ../EQ/hailstone-client beside this
-repository) for make_addon.py, and its built hailstone_sign for --key.
+repository) for tools/make_addon_simple.py, which packages, signs and checks the signature, and its built
+hailstone_sign.
 """
 
 import argparse
@@ -245,9 +251,10 @@ def main():
     ap.add_argument("--from", dest="source", default=os.environ.get("E3BuildDest"),
                     help="the built E3 folder, with libs/64bit/sqlite3.dll (default: E3BuildDest)")
     ap.add_argument("--version", help="default: AssemblyFileVersion in E3Next/Properties/AssemblyInfo.cs, as a.b.c")
-    key = ap.add_mutually_exclusive_group(required=True)
-    key.add_argument("--key", help="the secret key file the manifest is signed with (hailstone_sign keygen)")
-    key.add_argument("--unsigned", action="store_true", help="a build to look at, not to publish")
+    ap.add_argument("--keys", default=os.path.join(os.path.expanduser("~"), "hailstone-keys"),
+                    help="the folder holding author.key, the secret key the manifest is signed with, made when "
+                    "missing (default: hailstone-keys in the home folder)")
+    ap.add_argument("--unsigned", action="store_true", help="a build to look at, not to publish")
     ap.add_argument("--host-version", default="10.0.0", help="the oldest HSMono it runs in (default 10.0.0)")
     ap.add_argument("--host-source", default="RekkasGit/HSMono", help="where the client finds HSMono")
     ap.add_argument("--min-client", default="0.8.0", help="the oldest Hailstone it works with (default 0.8.0)")
@@ -256,7 +263,8 @@ def main():
                     help="a Hailstone client checkout (default: HAILSTONE_CLIENT, else ../EQ/hailstone-client)")
     ap.add_argument("--sign", default=os.environ.get("HAILSTONE_SIGN"),
                     help="hailstone_sign (default: HAILSTONE_SIGN, else the client's build)")
-    ap.add_argument("--out", help="default: hailstone-release/<version> in this repository")
+    ap.add_argument("--out", help="default: hailstone-release/<version> in this repository (the files go in its "
+                    "release/ folder)")
     a = ap.parse_args()
 
     if not a.source:
@@ -271,13 +279,11 @@ def main():
         die(f"{source} has no libs/64bit/sqlite3.dll, which the Windows package needs")
 
     version = a.version or e3_version()
-    make_addon = os.path.join(a.client, "tools", "make_addon.py")
+    make_addon = os.path.join(a.client, "tools", "make_addon_simple.py")
     if not os.path.isfile(make_addon):
         die(f"no {make_addon}: give --client, or set HAILSTONE_CLIENT to a Hailstone checkout")
     sign = None
-    if a.key:
-        if not os.path.isfile(a.key):
-            die(f"no key file {a.key}")
+    if not a.unsigned:
         sign = a.sign or find_sign(a.client)
         if not sign or not os.path.isfile(sign):
             die("no hailstone_sign: build the client's hailstone_sign target, or give --sign")
@@ -285,10 +291,6 @@ def main():
     out = os.path.abspath(a.out or os.path.join(REPO, "hailstone-release", version))
     if os.path.commonpath([out, source]) == source:
         die(f"--out {out} is inside {source}")
-    if os.path.isdir(out):
-        for name in os.listdir(out):   # emptied, not removed: Windows keeps an open folder
-            path = os.path.join(out, name)
-            shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
 
     with tempfile.TemporaryDirectory(prefix="e3-hailstone-") as stage:
         any_dir = os.path.join(stage, "any")
@@ -300,32 +302,28 @@ def main():
             if os.path.isfile(os.path.join(lib64, name)):
                 shutil.copy2(os.path.join(lib64, name), os.path.join(win_dir, "libs", "64bit", name))
 
+        # make_addon_simple.py empties <out>/release, packages, signs with <keys>/author.key (making it the first
+        # time) and verifies, then prints where the release and the key are.
         command = [sys.executable, make_addon, "--name", "e3", "--kind", "hosted", "--version", version,
                    "--host", f"hsmono:{a.host_version}@{a.host_source}", "--slot", "apps",
                    "--min-client", a.min_client, "--author", "RekkasGit",
                    "--description", "E3Next, run inside HSMono.",
-                   "--dir", any_dir, "--platform", f"windows-x64={win_dir}", "--out", out]
+                   "--dir", any_dir, "--platform", f"windows-x64={win_dir}", "--out", out, "--keys", a.keys]
+        if sign:
+            command += ["--bin", os.path.dirname(os.path.abspath(sign))]
+        else:
+            command += ["--unsigned"]
         if subprocess.run(command).returncode != 0:
-            die("make_addon.py refused the package (above)")
+            die("make_addon_simple.py stopped (above)")
 
-    manifest = os.path.join(out, "hailstone-addon.txt")
-    if sign:
-        if subprocess.run([sign, "sign", a.key, manifest]).returncode != 0:
-            die("hailstone_sign sign failed")
-        public = subprocess.run([sign, "public", a.key], capture_output=True, text=True)
-        if public.returncode != 0:
-            die(f"hailstone_sign public failed: {public.stderr.strip()}")
-        if subprocess.run([sign, "verify", public.stdout.strip(), manifest]).returncode != 0:
-            die("hailstone_sign verify failed")
-
-    print(f"\nE3 {version} for Hailstone is in {out}:")
-    for name in sorted(os.listdir(out)):
-        print(f"  {name}  {os.path.getsize(os.path.join(out, name))} bytes")
+    release = os.path.join(out, "release")
+    print(f"\nE3 {version} for Hailstone is in {release}:")
+    for name in sorted(os.listdir(release)):
+        print(f"  {name}  {os.path.getsize(os.path.join(release, name))} bytes")
     if sign:
         print("Upload all three to the E3Next release (beside e3.zip), published, not a draft or pre-release.")
     else:
-        print("Not signed: run again with --key before publishing.")
-
+        print("Not signed: run again without --unsigned before publishing.")
 
 if __name__ == "__main__":
     main()
