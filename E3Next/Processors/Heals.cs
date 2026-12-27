@@ -561,7 +561,7 @@ namespace E3Core.Processors
 			}
 			if (E3.CharacterSettings.HealParty.Count > 0)
 			{
-				if (HealParty(currentMana, pctMana, E3.CharacterSettings.HealParty, justCheck))
+				if (HealParty(currentMana, pctMana, E3.CharacterSettings.HealParty, JustCheck: justCheck))
 				{
 					return true;
 				}
