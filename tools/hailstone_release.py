@@ -257,7 +257,7 @@ def main():
     ap.add_argument("--unsigned", action="store_true", help="a build to look at, not to publish")
     ap.add_argument("--host-version", default="10.0.0", help="the oldest HSMono it runs in (default 10.0.0)")
     ap.add_argument("--host-source", default="RekkasGit/HSMono", help="where the client finds HSMono")
-    ap.add_argument("--min-client", default="0.8.0", help="the oldest Hailstone it works with (default 0.8.0)")
+    ap.add_argument("--min-client", default="0.7.7", help="the oldest Hailstone it works with (default 0.7.7)")
     ap.add_argument("--client", default=os.environ.get("HAILSTONE_CLIENT",
                                                        os.path.join(os.path.dirname(REPO), "EQ", "hailstone-client")),
                     help="a Hailstone client checkout (default: HAILSTONE_CLIENT, else ../EQ/hailstone-client)")
