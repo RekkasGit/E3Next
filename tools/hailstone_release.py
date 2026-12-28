@@ -308,6 +308,8 @@ def main():
                    "--host", f"hsmono:{a.host_version}@{a.host_source}", "--slot", "apps",
                    "--min-client", a.min_client, "--author", "RekkasGit",
                    "--description", "E3Next, run inside HSMono.",
+                   # Hailstone asks the player where to add this to InGame.cfg (an older one skips the record).
+                   "--ingame", "/mono e3",
                    "--dir", any_dir, "--platform", f"windows-x64={win_dir}", "--out", out, "--keys", a.keys]
         if sign:
             command += ["--bin", os.path.dirname(os.path.abspath(sign))]
