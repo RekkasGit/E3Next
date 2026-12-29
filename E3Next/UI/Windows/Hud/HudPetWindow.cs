@@ -334,7 +334,7 @@ namespace E3Core.UI.Windows.Hud
 					{
 						if (popup.BeginPopupContextItem("##PetBuffgWindowSettingsPopup", ImGuiPopupFlags.MouseButtonRight))
 						{
-							RenderHudWindow_CloseMenuItem(buffState);
+							RenderHudWindow_CommonMenuItems(buffState);
 
 							using (var style = PushStyle.Aquire())
 							{

@@ -78,11 +78,14 @@ namespace E3Core.UI.Windows.Hud
 			var state = _state.GetState<State_XTargetWindow>();
 			if (state.Show)
 			{
+				HudIdleFade.RefreshConditions();
 				RefreshXTargetInfo();
 
+				var fade = HudIdleFade.For(state.WindowName);
+				using (fade.Begin(state.UseIdleFade, state.GetIdleChangeKey()))
 				using (var window = ImGUIWindow.Aquire())
 				{
-					imgui_SetNextWindowBgAlpha(state.WindowAlpha);
+					imgui_SetNextWindowBgAlpha(state.WindowAlpha * fade.Opacity);
 					
 					// No scroll bar; the mouse wheel still scrolls the list when it is longer than the window.
 					int flags = (int)ImGuiWindowFlags.ImGuiWindowFlags_NoTitleBar | (int)ImGuiWindowFlags.ImGuiWindowFlags_NoScrollbar;
@@ -93,6 +96,7 @@ namespace E3Core.UI.Windows.Hud
 					//imgui_SetNextWindowSizeConstraints(300, 250, 500, 400);
 					if (window.Begin(state.WindowName, flags))
 					{
+						fade.CheckHover();
 						if (state.IsDirty)
 						{
 							if (imgui_Button("Save"))
@@ -133,7 +137,7 @@ namespace E3Core.UI.Windows.Hud
 			{
 				if (popup.BeginPopupContextItem("##XTargetWindowSettingsPopup", ImGuiPopupFlags.MouseButtonRight))
 				{
-					RenderHudWindow_CloseMenuItem(state);
+					RenderHudWindow_CommonMenuItems(state);
 					using (var style = PushStyle.Aquire())
 					{
 						

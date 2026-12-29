@@ -214,6 +214,7 @@
     <Compile Include="UI\Windows\Hud\HudCastingWindow.cs" />
     <Compile Include="UI\Windows\Hud\HudHubWindow.cs" />
     <Compile Include="UI\Windows\Hud\HudHubWindowStates.cs" />
+    <Compile Include="UI\Windows\Hud\HudIdleFade.cs" />
     <Compile Include="UI\Windows\Hud\HudPartyWindow.cs" />
     <Compile Include="UI\Windows\Hud\HudPetWindow.cs" />
     <Compile Include="UI\Windows\Hud\HudPlayerWindow.cs" />

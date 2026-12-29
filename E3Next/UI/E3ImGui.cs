@@ -3294,8 +3294,13 @@ namespace MonoCore
 			}
 		}
 
+		// What GetColor multiplies alpha by. Colors given to a draw list skip the style's alpha, so a window that fades
+		// (HudIdleFade) sets this while it draws; 1 otherwise.
+		public static float DrawOpacity = 1f;
+
 		public static uint GetColor(uint r, uint g, uint b, uint a)
 		{
+			if (DrawOpacity < 1f) a = (uint)((a & 0xFF) * DrawOpacity);
 			return (a << 24) | (b << 16) | (g << 8) | r;
 		}
 		public static uint GetColor(float r, float g, float b, float a)
@@ -3303,7 +3308,7 @@ namespace MonoCore
 			uint i_r = (uint)(r*255);
 			uint i_g = (uint)(g*255);
 			uint i_b = (uint)(b*255);
-			uint i_a = (uint)(a*255);
+			uint i_a = (uint)(a*255*DrawOpacity);
 			return (i_a << 24) | (i_b << 16) | (i_g << 8) | i_r;
 		}
 		public static float[] GetRGBAFloatsFromColor(UInt32 packedColor)
@@ -3544,6 +3549,9 @@ namespace MonoCore
 		// Tooltips and hover detection
 		[MethodImpl(MethodImplOptions.InternalCall)]
 		public extern static bool imgui_IsItemHovered();
+		// The current window itself, not a child of it. Not in every plugin version: call it through HudIdleFade.CheckHover.
+		[MethodImpl(MethodImplOptions.InternalCall)]
+		public extern static bool imgui_IsWindowHovered();
 		[MethodImpl(MethodImplOptions.InternalCall)]
 		public extern static void imgui_BeginTooltip();
 		[MethodImpl(MethodImplOptions.InternalCall)]
@@ -4034,10 +4042,16 @@ namespace MonoCore
 					int keepMs;
 					if (ImGuiVersion.KeepWindows && WindowKeepMs.TryGetValue(pair.Key, out keepMs) && keepMs > 0)
 					{
+						keepMs = LimitedKeepMs(pair.Key, keepMs);
 						if (imgui_KeepWindows(pair.Key, keepMs)) continue;
 						imgui_RecordBegin(pair.Key);
 						pair.Value.Invoke();
 						imgui_RecordEnd(pair.Key);
+						// The draw may have shortened its own keep time (a fade that starts). HSMono asks for the next
+						// repaint by the time it was last given, so give it the new one: for a window drawn this frame
+						// the call only stores it.
+						int drawnKeepMs = LimitedKeepMs(pair.Key, keepMs);
+						if (drawnKeepMs < keepMs) imgui_KeepWindows(pair.Key, drawnKeepMs);
 					}
 					else
 					{
@@ -4050,6 +4064,19 @@ namespace MonoCore
 		public static ConcurrentDictionary<string, Action> RegisteredWindows = new ConcurrentDictionary<string, Action>();
 		// windowName -> how long its drawing may be kept (RegisterWindow's keepMs), for those registered with one
 		public static ConcurrentDictionary<string, int> WindowKeepMs = new ConcurrentDictionary<string, int>();
+		// windowName -> a shorter keep time for now (a window that is fading, HudIdleFade), on top of WindowKeepMs
+		private static readonly ConcurrentDictionary<string, int> _windowKeepLimits = new ConcurrentDictionary<string, int>();
+
+		// Keeps a window's drawing for no longer than limitMs, whatever its own keep time; 0 takes the limit away.
+		public static void LimitWindowKeep(string windowName, int limitMs)
+		{
+			if (limitMs > 0) _windowKeepLimits[windowName] = limitMs;
+			else _windowKeepLimits.TryRemove(windowName, out _);
+		}
+		private static int LimitedKeepMs(string windowName, int keepMs)
+		{
+			return _windowKeepLimits.TryGetValue(windowName, out int limitMs) ? Math.Min(keepMs, limitMs) : keepMs;
+		}
 
 		// As RegisterWindow, with a keep time: how long the window's last drawing may stand before it is drawn again.
 		// Give it the interval its data refreshes at (a window that reads its data every 250 ms draws the same thing
@@ -4336,12 +4363,15 @@ namespace MonoCore
 
 			#endregion
 		}
+		// Set when a context menu is drawn open; whoever wants to know clears it first (HudIdleFade).
+		public static bool PopupContextOpened = false;
 		public class ImGUIPopUpContext : IDisposable
 		{
 			bool IsOpen = false;
 			public bool BeginPopupContextItem(string id, int flags)
 			{
 				IsOpen = imgui_BeginPopupContextItem(id, flags);
+				if (IsOpen) PopupContextOpened = true;
 				return IsOpen;
 			}
 			public bool BeginPopupContextItemPerf(string type,string idString,Int32 id, int flags)
@@ -4360,6 +4390,7 @@ namespace MonoCore
 				}
 				
 				IsOpen = imgui_BeginPopupContextItem(rowID, flags);
+				if (IsOpen) PopupContextOpened = true;
 				return IsOpen;
 			}
 			#region objectPoolingStuff

@@ -98,7 +98,7 @@ namespace E3Core.UI.Windows.Hud
 			using (var style = PushStyle.Aquire())
 			{
 				style.PushStyleColor((int)ImGuiCol.Text, 0.95f, 0.85f, 0.35f, 1.0f);
-				RenderHudWindow_CloseMenuItem(state);
+				RenderHudWindow_CommonMenuItems(state);
 				if (state.Locked)
 				{
 					if (imgui_MenuItem("UnLock")) state.Locked = false;

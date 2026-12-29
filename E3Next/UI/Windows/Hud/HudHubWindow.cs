@@ -125,6 +125,12 @@ namespace E3Core.UI.Windows.Hud
 			RegisterToggleCommand("/e3hud_pet", petState, "toggle the pet buff window");
 			RegisterToggleCommand("/e3hud_xtarget", xtargetState, "toggle the xtarget window");
 
+			EventProcessor.RegisterCommand("/e3hud_fade", (x) =>
+			{
+				if (!CheckHudVersion()) return;
+				HudIdleFade.FadeCommand(x.args);
+			}, "idle fading of the hud windows: on, off, or neither to switch");
+
 			EventProcessor.RegisterCommand("/e3hud_all", (x) =>
 			{
 				if (!CheckHudVersion()) return;
@@ -184,20 +190,24 @@ namespace E3Core.UI.Windows.Hud
 			if (!state.Show) return;
 			try
 			{
+				HudIdleFade.RefreshConditions();
 				using (MQ.GetDelayLock())
 				{
 					refresh?.Invoke();
 
 					imgui_SetNextWindowPos(firstUseX, firstUseY, (int)ImGuiCond.FirstUseEver, 0, 0);
 					imgui_SetNextWindowSizeWithCond(firstUseWidth, firstUseHeight, (int)ImGuiCond.FirstUseEver);
+					var fade = HudIdleFade.For(state.WindowName);
+					using (fade.Begin(state.UseIdleFade, state.GetIdleChangeKey()))
 					using (var window = ImGUIWindow.Aquire())
 					{
-						imgui_SetNextWindowBgAlpha(alpha);
+						imgui_SetNextWindowBgAlpha(alpha * fade.Opacity);
 						int flags = (int)ImGuiWindowFlags.ImGuiWindowFlags_NoCollapse | (int)ImGuiWindowFlags.ImGuiWindowFlags_NoTitleBar;
 						if (locked) flags |= (int)ImGuiWindowFlags.ImGuiWindowFlags_NoMove;
 
 						if (window.Begin(state.WindowName, flags))
 						{
+							fade.CheckHover();
 							if (state.IsDirty)
 							{
 								if (imgui_Button($"Save##{state.WindowName}_save"))
@@ -218,14 +228,16 @@ namespace E3Core.UI.Windows.Hud
 			}
 		}
 		/// <summary>
-		/// The "Close" item every hud window puts in its right-click settings menu.
+		/// The items every hud window puts first in its right-click settings menu: "Close" and idle fading.
 		/// </summary>
-		private static void RenderHudWindow_CloseMenuItem(State_BaseWindow state)
+		private static void RenderHudWindow_CommonMenuItems(State_BaseWindow state)
 		{
 			if (imgui_MenuItem("Close"))
 			{
 				ShowGenericWindow(state, false);
 			}
+			bool useIdleFade = HudIdleFade.RenderMenuItem(state.WindowName, state.UseIdleFade);
+			if (useIdleFade != state.UseIdleFade) state.UseIdleFade = useIdleFade;
 		}
 		private static void RenderPeerAAWindow_Standalone()
 		{

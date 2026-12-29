@@ -97,6 +97,10 @@ namespace E3Core.UI.Windows.Hud
 		public bool IsInitlized = false;
 		public Boolean Show = false;
 		public bool IsDirty = false;
+		/// <summary>Whether the window follows the shared idle fading (HudIdleFade).</summary>
+		public virtual bool UseIdleFade { get => false; set { } }
+		/// <summary>Stands for what the window shows: when it changes, a faded window comes back.</summary>
+		public virtual int GetIdleChangeKey() { return 0; }
 	}
 	public class State_PartyWindow : State_BaseWindow
 	{
@@ -115,6 +119,17 @@ namespace E3Core.UI.Windows.Hud
 		public bool ShowColumnAggroXTarget { get => E3.CharacterSettings.E3Hud_Hub_ShowColumnAggroXTarget; set { E3.CharacterSettings.E3Hud_Hub_ShowColumnAggroXTarget = value;IsDirty = true; } }
 		public bool ShowColumnAggroMinXTarget { get => E3.CharacterSettings.E3Hud_Hub_ShowColumnAggroMinXTarget; set { E3.CharacterSettings.E3Hud_Hub_ShowColumnAggroMinXTarget = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_Locked; set { E3.CharacterSettings.E3Hud_Hub_Locked = value; IsDirty = true; } }
+		public override bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Hub_IdleFade; set { E3.CharacterSettings.E3Hud_Hub_IdleFade = value; IsDirty = true; } }
+		public override int GetIdleChangeKey()
+		{
+			int key = GroupInfo.Count;
+			foreach (var row in GroupInfo)
+			{
+				key = HudIdleFade.CombineKey(key, row.Name == null ? 0 : row.Name.GetHashCode());
+				key = HudIdleFade.CombineKey(key, row.HPPercent);
+			}
+			return key;
+		}
 		public bool DisplayHPBar { get => E3.CharacterSettings.E3Hud_Hub_DisplayHPBar; set { E3.CharacterSettings.E3Hud_Hub_DisplayHPBar = value; IsDirty = true; } }
 		public string LeftClickAction { get => E3.CharacterSettings.E3Hud_Hub_LeftClickAction; set { E3.CharacterSettings.E3Hud_Hub_LeftClickAction = value; IsDirty = true; } }
 		public bool ShowTickTimer { get => E3.CharacterSettings.E3Hud_Hub_ShowTickTimer; set { E3.CharacterSettings.E3Hud_Hub_ShowTickTimer = value; IsDirty = true; } }
@@ -173,6 +188,17 @@ namespace E3Core.UI.Windows.Hud
 		public Int32 SelectedFontSize { get => E3.CharacterSettings.E3Hud_Hub_XTarget_SelectedFontSize; set { E3.CharacterSettings.E3Hud_Hub_XTarget_SelectedFontSize = value; IsDirty = true; } }
 
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_XTarget_Locked; set { E3.CharacterSettings.E3Hud_Hub_XTarget_Locked = value; IsDirty = true; } }
+		public override bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Hub_XTarget_IdleFade; set { E3.CharacterSettings.E3Hud_Hub_XTarget_IdleFade = value; IsDirty = true; } }
+		public override int GetIdleChangeKey()
+		{
+			//whatever slot each mob is in
+			int key = 0;
+			foreach (var row in XTargetInfo)
+			{
+				unchecked { key += row.NPCID * 486187739; }
+			}
+			return key;
+		}
 	
 		public float[] XTargetListView_ProgressBGColor;
 		public float[] RGBA_ListView_ProgressBarBlinkColor { get => E3.CharacterSettings.E3Hud_Hub_XTarget_RGBA_ListView_ProgressBarBlinkColor; }
@@ -231,6 +257,12 @@ namespace E3Core.UI.Windows.Hud
 
 		public int IconSize { get => E3.CharacterSettings.E3Hud_Hub_Buff_IconSize; set { E3.CharacterSettings.E3Hud_Hub_Buff_IconSize = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_Buff_Locked; set { E3.CharacterSettings.E3Hud_Hub_Buff_Locked = value; IsDirty = true; } }
+		public override bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Hub_Buff_IdleFade; set { E3.CharacterSettings.E3Hud_Hub_Buff_IdleFade = value; IsDirty = true; } }
+		public override int GetIdleChangeKey()
+		{
+			//the debuffs are shown in this window too
+			return HudIdleFade.SpellSetKey(HudIdleFade.SpellSetKey(0, BuffInfo), _state.GetState<State_DebuffWindow>().DebuffInfo);
+		}
 		public bool ListView { get => E3.CharacterSettings.E3Hud_Hub_Buff_ListView; set { E3.CharacterSettings.E3Hud_Hub_Buff_ListView = value; IsDirty = true; } }
 		public bool ShowProgressBars { get => E3.CharacterSettings.E3Hud_Hub_Buff_ShowProgressBars; set { E3.CharacterSettings.E3Hud_Hub_Buff_ShowProgressBars = value; IsDirty = true; } }
 
@@ -296,6 +328,11 @@ namespace E3Core.UI.Windows.Hud
 
 		public int IconSize { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_IconSize; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_IconSize = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_Locked; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_Locked = value; IsDirty = true; } }
+		public override bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_IdleFade; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_IdleFade = value; IsDirty = true; } }
+		public override int GetIdleChangeKey()
+		{
+			return HudIdleFade.SpellSetKey(HudIdleFade.SpellSetKey(0, BuffInfo), DeBuffInfo);
+		}
 		public bool ListView { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_ListView; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_ListView = value; IsDirty = true; } }
 		public bool ShowProgressBars { get => E3.CharacterSettings.E3Hud_Hub_PetBuff_ShowProgressBars; set { E3.CharacterSettings.E3Hud_Hub_PetBuff_ShowProgressBars = value; IsDirty = true; } }
 
@@ -348,6 +385,11 @@ namespace E3Core.UI.Windows.Hud
 
 		public int IconSize { get => E3.CharacterSettings.E3Hud_Hub_Song_IconSize; set { E3.CharacterSettings.E3Hud_Hub_Song_IconSize = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_Song_Locked; set { E3.CharacterSettings.E3Hud_Hub_Song_Locked = value; IsDirty = true; } }
+		public override bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Hub_Song_IdleFade; set { E3.CharacterSettings.E3Hud_Hub_Song_IdleFade = value; IsDirty = true; } }
+		public override int GetIdleChangeKey()
+		{
+			return HudIdleFade.SpellSetKey(0, SongInfo);
+		}
 		public bool ListView { get => E3.CharacterSettings.E3Hud_Hub_Song_ListView; set { E3.CharacterSettings.E3Hud_Hub_Song_ListView = value; IsDirty = true; } }
 		public bool ShowProgressBars { get => E3.CharacterSettings.E3Hud_Hub_Song_ShowProgressBars; set { E3.CharacterSettings.E3Hud_Hub_Song_ShowProgressBars = value; IsDirty = true; } }
 
@@ -392,6 +434,7 @@ namespace E3Core.UI.Windows.Hud
 		public int ButtonSizeX { get => E3.CharacterSettings.E3Hud_Hub_HotButtons_ButtonSizeX; set {E3.CharacterSettings.E3Hud_Hub_HotButtons_ButtonSizeX = value; IsDirty=true; } }
 		public int ButtonSizeY { get => E3.CharacterSettings.E3Hud_Hub_HotButtons_ButtonSizeY; set { E3.CharacterSettings.E3Hud_Hub_HotButtons_ButtonSizeY = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_HotButtons_Locked; set { E3.CharacterSettings.E3Hud_Hub_HotButtons_Locked = value; IsDirty = true; } }
+		public override bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Hub_HotButtons_IdleFade; set { E3.CharacterSettings.E3Hud_Hub_HotButtons_IdleFade = value; IsDirty = true; } }
 
 
 
@@ -462,6 +505,13 @@ namespace E3Core.UI.Windows.Hud
 
 		public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Alpha; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Alpha = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Locked; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_Locked = value; IsDirty = true; } }
+		public override bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Hub_PlayerInfo_IdleFade; set { E3.CharacterSettings.E3Hud_Hub_PlayerInfo_IdleFade = value; IsDirty = true; } }
+		public override int GetIdleChangeKey()
+		{
+			int key = HudIdleFade.CombineKey(PlayerHPCurrent, PlayerManaCurrent);
+			key = HudIdleFade.CombineKey(key, PlayerEndCurrent);
+			return HudIdleFade.CombineKey(key, CastSpellID);
+		}
 		public string DisplayHPCurrent = String.Empty;
 		public string DisplayHPMax = String.Empty;
 		public string DisplayManaCurrent = String.Empty;
@@ -561,6 +611,11 @@ namespace E3Core.UI.Windows.Hud
 		
 		public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_Alpha; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_Alpha = value; IsDirty = true; } }
 		public bool Locked { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_Locked; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_Locked = value; IsDirty = true; } }
+		public override bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_IdleFade; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_IdleFade = value; IsDirty = true; } }
+		public override int GetIdleChangeKey()
+		{
+			return HasTarget ? HudIdleFade.CombineKey(TargetID, TargetHP) : 0;
+		}
 		// 0=off (con-colored text), 1=border around name, 2=border around name+HP
 		public int ConColorBorder { get => E3.CharacterSettings.E3Hud_Hub_TargetInfo_ConColorBorder; set { E3.CharacterSettings.E3Hud_Hub_TargetInfo_ConColorBorder = value; IsDirty = true; } }
 	

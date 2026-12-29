@@ -129,6 +129,26 @@ namespace E3Core.Settings
 		[INI_Section("UI Theme", "Rounding")]
 		public float UITheme_Rounding = 8.0f;
 
+		//shared by every /e3hud_ window; each has an IdleFade of its own to leave it out
+		[INI_Section("E3Hud_IdleFade", "Enabled")]
+		public bool E3Hud_IdleFade_Enabled = false;
+		[INI_Section("E3Hud_IdleFade", "IdleOpacity")]
+		public Int32 E3Hud_IdleFade_IdleOpacity = 20;
+		[INI_Section("E3Hud_IdleFade", "StayVisibleMS")]
+		public Int32 E3Hud_IdleFade_StayVisibleMS = 3000;
+		[INI_Section("E3Hud_IdleFade", "FadeDurationMS")]
+		public Int32 E3Hud_IdleFade_FadeDurationMS = 500;
+		[INI_Section("E3Hud_IdleFade", "ShowOnHover")]
+		public bool E3Hud_IdleFade_ShowOnHover = true;
+		[INI_Section("E3Hud_IdleFade", "ShowOnChange")]
+		public bool E3Hud_IdleFade_ShowOnChange = true;
+		[INI_Section("E3Hud_IdleFade", "KeepInCombat")]
+		public bool E3Hud_IdleFade_KeepInCombat = false;
+		[INI_Section("E3Hud_IdleFade", "KeepWithTarget")]
+		public bool E3Hud_IdleFade_KeepWithTarget = false;
+		[INI_Section("E3Hud_IdleFade", "KeepWithPet")]
+		public bool E3Hud_IdleFade_KeepWithPet = false;
+
 		[INI_Section("E3Hud_Casting", "SelectedFont")]
 		public string E3Hud_Casting_SelectedFont = "robo";
 		[INI_Section("E3Hud_Casting", "SelectedFontSize")]
@@ -142,6 +162,8 @@ namespace E3Core.Settings
 		public float E3Hud_Casting_Alpha = 0.8f;
 		[INI_Section("E3Hud_Casting", "Locked")]
 		public bool E3Hud_Casting_Locked = false;
+		[INI_Section("E3Hud_Casting", "IdleFade")]
+		public bool E3Hud_Casting_IdleFade = true;
 		[INI_Section("E3Hud_Casting", "RGBA_NameColor")]
 		public float[] E3Hud_Casting_RGBA_NameColor = { 0.169f, 1f, 0f, 1f };
 
@@ -180,6 +202,8 @@ namespace E3Core.Settings
 		public bool E3Hud_Hub_ShowGroupOnly = true;
 		[INI_Section("E3Hud_Hub", "Locked")]
 		public bool E3Hud_Hub_Locked = false;
+		[INI_Section("E3Hud_Hub", "IdleFade")]
+		public bool E3Hud_Hub_IdleFade = true;
 		[INI_Section("E3Hud_Hub", "DisplayHPBar")]
 		public bool E3Hud_Hub_DisplayHPBar = false;
 		[INI_Section("E3Hud_Hub", "LeftClickAction")]
@@ -205,6 +229,8 @@ namespace E3Core.Settings
 		public bool E3Hud_Hub_PlayerInfo_Detached = false;
 		[INI_Section("E3Hud_Hub_PlayerInfo", "Locked")]
 		public bool E3Hud_Hub_PlayerInfo_Locked = false;
+		[INI_Section("E3Hud_Hub_PlayerInfo", "IdleFade")]
+		public bool E3Hud_Hub_PlayerInfo_IdleFade = true;
 		[INI_Section("E3Hud_Hub_PlayerInfo", "RGBA_DiscProgressBar")]
 		public float[] E3Hud_Hub_PlayerInfo_RGBA_DiscProgressBar = { 0, 1f, 1f, 0.4f };
 		[INI_Section("E3Hud_Hub_PlayerInfo", "ShowHPAsPercent")]
@@ -230,6 +256,8 @@ namespace E3Core.Settings
 		public bool E3Hud_Hub_TargetInfo_Detached = false;
 		[INI_Section("E3Hud_Hub_TargetInfo", "Locked")]
 		public bool E3Hud_Hub_TargetInfo_Locked = false;
+		[INI_Section("E3Hud_Hub_TargetInfo", "IdleFade")]
+		public bool E3Hud_Hub_TargetInfo_IdleFade = true;
 		[INI_Section("E3Hud_Hub_TargetInfo", "ConColorBorder")]
 		public int E3Hud_Hub_TargetInfo_ConColorBorder = 2;
 		[INI_Section("E3Hud_Hub_TargetInfo", "IconSize")]
@@ -259,6 +287,8 @@ namespace E3Core.Settings
 		public float E3Hud_Hub_Buff_Alpha = 0.8f;
 		[INI_Section("E3Hud_Hub_Buff", "Locked")]
 		public bool E3Hud_Hub_Buff_Locked = false;
+		[INI_Section("E3Hud_Hub_Buff", "IdleFade")]
+		public bool E3Hud_Hub_Buff_IdleFade = true;
 		[INI_Section("E3Hud_Hub_Buff", "ListView")]
 		public bool E3Hud_Hub_Buff_ListView = false;
 		[INI_Section("E3Hud_Hub_Buff", "ShowProgressBars")]
@@ -271,6 +301,8 @@ namespace E3Core.Settings
 		public float E3Hud_Hub_XTarget_Alpha = 0.8f;
 		[INI_Section("E3Hud_Hub_XTarget", "Locked")]
 		public bool E3Hud_Hub_XTarget_Locked = false;
+		[INI_Section("E3Hud_Hub_XTarget", "IdleFade")]
+		public bool E3Hud_Hub_XTarget_IdleFade = true;
 
 		[INI_Section("E3Hud_Hub_XTarget", "SelectedFont")]
 		public string E3Hud_Hub_XTarget_SelectedFont = "robo";
@@ -307,6 +339,8 @@ namespace E3Core.Settings
 		public float E3Hud_Hub_PetBuff_Alpha = 0.8f;
 		[INI_Section("E3Hud_Hub_PetBuff", "Locked")]
 		public bool E3Hud_Hub_PetBuff_Locked = false;
+		[INI_Section("E3Hud_Hub_PetBuff", "IdleFade")]
+		public bool E3Hud_Hub_PetBuff_IdleFade = true;
 		[INI_Section("E3Hud_Hub_PetBuff", "ListView")]
 		public bool E3Hud_Hub_PetBuff_ListView = false;
 		[INI_Section("E3Hud_Hub_PetBuff", "ShowProgressBars")]
@@ -329,6 +363,8 @@ namespace E3Core.Settings
 		public float E3Hud_Hub_Song_Alpha = 0.8f;
 		[INI_Section("E3Hud_Hub_Song", "Locked")]
 		public bool E3Hud_Hub_Song_Locked = false;
+		[INI_Section("E3Hud_Hub_Song", "IdleFade")]
+		public bool E3Hud_Hub_Song_IdleFade = true;
 		[INI_Section("E3Hud_Hub_Song", "ListView")]
 		public bool E3Hud_Hub_Song_ListView = false;
 		[INI_Section("E3Hud_Hub_Song", "ShowProgressBars")]
@@ -351,6 +387,8 @@ namespace E3Core.Settings
 		public bool E3Hud_Hub_HotButtons_UseDefaultDynamicButtons = true;
 		[INI_Section("E3Hud_Hub_HotButtons", "Locked")]
 		public bool E3Hud_Hub_HotButtons_Locked = false;
+		[INI_Section("E3Hud_Hub_HotButtons", "IdleFade")]
+		public bool E3Hud_Hub_HotButtons_IdleFade = true;
 
 		[INI_Section("E3Hud_Hub_HotButtons_Dynamic", "")]
 		public List<Hotbutton_DynamicButton> E3Hud_Hub_HotButtons_DynamicButtons = new List<Hotbutton_DynamicButton>();
@@ -991,6 +1029,7 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub", "ShowGroupOnly", ParsedData_UI, ref E3Hud_Hub_ShowGroupOnly);
 
 			LoadKeyData("E3Hud_Hub", "Locked", ParsedData_UI, ref E3Hud_Hub_Locked);
+			LoadKeyData("E3Hud_Hub", "IdleFade", ParsedData_UI, ref E3Hud_Hub_IdleFade);
 			LoadKeyData("E3Hud_Hub", "DisplayHPBar", ParsedData_UI, ref E3Hud_Hub_DisplayHPBar);
 			LoadKeyData("E3Hud_Hub", "LeftClickAction", ParsedData_UI, ref E3Hud_Hub_LeftClickAction);
 			LoadKeyData("E3Hud_Hub", "ShowTickTimer", ParsedData_UI, ref E3Hud_Hub_ShowTickTimer);
@@ -1001,6 +1040,16 @@ namespace E3Core.Settings
 
 
 
+			LoadKeyData("E3Hud_IdleFade", "Enabled", ParsedData_UI, ref E3Hud_IdleFade_Enabled);
+			LoadKeyData("E3Hud_IdleFade", "IdleOpacity", ParsedData_UI, ref E3Hud_IdleFade_IdleOpacity);
+			LoadKeyData("E3Hud_IdleFade", "StayVisibleMS", ParsedData_UI, ref E3Hud_IdleFade_StayVisibleMS);
+			LoadKeyData("E3Hud_IdleFade", "FadeDurationMS", ParsedData_UI, ref E3Hud_IdleFade_FadeDurationMS);
+			LoadKeyData("E3Hud_IdleFade", "ShowOnHover", ParsedData_UI, ref E3Hud_IdleFade_ShowOnHover);
+			LoadKeyData("E3Hud_IdleFade", "ShowOnChange", ParsedData_UI, ref E3Hud_IdleFade_ShowOnChange);
+			LoadKeyData("E3Hud_IdleFade", "KeepInCombat", ParsedData_UI, ref E3Hud_IdleFade_KeepInCombat);
+			LoadKeyData("E3Hud_IdleFade", "KeepWithTarget", ParsedData_UI, ref E3Hud_IdleFade_KeepWithTarget);
+			LoadKeyData("E3Hud_IdleFade", "KeepWithPet", ParsedData_UI, ref E3Hud_IdleFade_KeepWithPet);
+
 			LoadKeyData("E3Hud_Casting", "SelectedFont", ParsedData_UI, ref E3Hud_Casting_SelectedFont);
 			LoadKeyData("E3Hud_Casting", "SelectedFontSize", ParsedData_UI, ref E3Hud_Casting_SelectedFontSize);
 			LoadKeyData("E3Hud_Casting", "ColumnCounts", ParsedData_UI, ref E3Hud_Casting_ColumnCounts);
@@ -1008,6 +1057,7 @@ namespace E3Core.Settings
 
 			LoadKeyData("E3Hud_Casting", "Alpha", ParsedData_UI, ref E3Hud_Casting_Alpha);
 			LoadKeyData("E3Hud_Casting", "Locked", ParsedData_UI, ref E3Hud_Casting_Locked);
+			LoadKeyData("E3Hud_Casting", "IdleFade", ParsedData_UI, ref E3Hud_Casting_IdleFade);
 			LoadKeyData("E3Hud_Casting", "RGBA_NameColor", ParsedData_UI, E3Hud_Casting_RGBA_NameColor);
 			LoadKeyData("E3Hud_Casting", "ShowGroupOnly", ParsedData_UI, ref E3Hud_Casting_ShowGroupOnly);
 
@@ -1015,6 +1065,7 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub_PlayerInfo", "SelectedFontSize", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_SelectedFontSize);
 			LoadKeyData("E3Hud_Hub_PlayerInfo", "Alpha", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_Alpha);
 			LoadKeyData("E3Hud_Hub_PlayerInfo", "Locked", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_Locked);
+			LoadKeyData("E3Hud_Hub_PlayerInfo", "IdleFade", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_IdleFade);
 			LoadKeyData("E3Hud_Hub_PlayerInfo", "Detached", ParsedData_UI, ref E3Hud_Hub_PlayerInfo_Detached);
 
 			LoadKeyData("E3Hud_Hub_PlayerInfo", "RGBA_DiscProgressBar", ParsedData_UI, E3Hud_Hub_PlayerInfo_RGBA_DiscProgressBar);
@@ -1031,6 +1082,7 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub_TargetInfo", "IconSize", ParsedData_UI, ref E3Hud_Hub_TargetInfo_IconSize);
 			LoadKeyData("E3Hud_Hub_TargetInfo", "Detached", ParsedData_UI, ref E3Hud_Hub_TargetInfo_Detached);
 			LoadKeyData("E3Hud_Hub_TargetInfo", "Locked", ParsedData_UI, ref E3Hud_Hub_TargetInfo_Locked);
+			LoadKeyData("E3Hud_Hub_TargetInfo", "IdleFade", ParsedData_UI, ref E3Hud_Hub_TargetInfo_IdleFade);
 			LoadKeyData("E3Hud_Hub_TargetInfo", "ConColorBorder", ParsedData_UI, ref E3Hud_Hub_TargetInfo_ConColorBorder);
 
 			LoadKeyData("E3Hud_Hub_Buff", "Alpha", ParsedData_UI, ref E3Hud_Hub_Buff_Alpha);
@@ -1038,6 +1090,7 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub_Buff", "IconSize", ParsedData_UI, ref E3Hud_Hub_Buff_IconSize);
 			LoadKeyData("E3Hud_Hub_Buff", "FadeTimeInMS", ParsedData_UI, ref E3Hud_Hub_Buff_FadeTimeInMS);
 			LoadKeyData("E3Hud_Hub_Buff", "Locked", ParsedData_UI, ref E3Hud_Hub_Buff_Locked);
+			LoadKeyData("E3Hud_Hub_Buff", "IdleFade", ParsedData_UI, ref E3Hud_Hub_Buff_IdleFade);
 			LoadKeyData("E3Hud_Hub_Buff", "ListView", ParsedData_UI, ref E3Hud_Hub_Buff_ListView);
 			LoadKeyData("E3Hud_Hub_Buff", "ShowProgressBars", ParsedData_UI, ref E3Hud_Hub_Buff_ShowProgressBars);
 			LoadKeyData("E3Hud_Hub_Buff", "SelectedFont", ParsedData_UI, ref E3Hud_Hub_Buff_SelectedFont);
@@ -1052,6 +1105,7 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub_XTarget", "Alpha", ParsedData_UI, ref E3Hud_Hub_XTarget_Alpha);
 			LoadKeyData("E3Hud_Hub_XTarget", "FadeTimeInMS", ParsedData_UI, ref E3Hud_Hub_XTarget_FadeTimeInMS);
 			LoadKeyData("E3Hud_Hub_XTarget", "Locked", ParsedData_UI, ref E3Hud_Hub_XTarget_Locked);
+			LoadKeyData("E3Hud_Hub_XTarget", "IdleFade", ParsedData_UI, ref E3Hud_Hub_XTarget_IdleFade);
 			LoadKeyData("E3Hud_Hub_XTarget", "SelectedFont", ParsedData_UI, ref E3Hud_Hub_XTarget_SelectedFont);
 			LoadKeyData("E3Hud_Hub_XTarget", "SelectedFontSize", ParsedData_UI, ref E3Hud_Hub_XTarget_SelectedFontSize);
 			LoadKeyData("E3Hud_Hub_XTarget", "RGBA_ListView_NameColor", ParsedData_UI, E3Hud_Hub_XTarget_RGBA_ListView_NameColor);
@@ -1070,6 +1124,7 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub_PetBuff", "IconSize", ParsedData_UI, ref E3Hud_Hub_PetBuff_IconSize);
 			LoadKeyData("E3Hud_Hub_PetBuff", "FadeTimeInMS", ParsedData_UI, ref E3Hud_Hub_PetBuff_FadeTimeInMS);
 			LoadKeyData("E3Hud_Hub_PetBuff", "Locked", ParsedData_UI, ref E3Hud_Hub_PetBuff_Locked);
+			LoadKeyData("E3Hud_Hub_PetBuff", "IdleFade", ParsedData_UI, ref E3Hud_Hub_PetBuff_IdleFade);
 			LoadKeyData("E3Hud_Hub_PetBuff", "ListView", ParsedData_UI, ref E3Hud_Hub_PetBuff_ListView);
 			LoadKeyData("E3Hud_Hub_PetBuff", "ShowProgressBars", ParsedData_UI, ref E3Hud_Hub_PetBuff_ShowProgressBars);
 			LoadKeyData("E3Hud_Hub_PetBuff", "SelectedFont", ParsedData_UI, ref E3Hud_Hub_PetBuff_SelectedFont);
@@ -1081,6 +1136,7 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub_Song", "IconSize", ParsedData_UI, ref E3Hud_Hub_Song_IconSize);
 			LoadKeyData("E3Hud_Hub_Song", "FadeTimeInMS", ParsedData_UI, ref E3Hud_Hub_Song_FadeTimeInMS);
 			LoadKeyData("E3Hud_Hub_Song", "Locked", ParsedData_UI, ref E3Hud_Hub_Song_Locked);
+			LoadKeyData("E3Hud_Hub_Song", "IdleFade", ParsedData_UI, ref E3Hud_Hub_Song_IdleFade);
 			LoadKeyData("E3Hud_Hub_Song", "ListView", ParsedData_UI, ref E3Hud_Hub_Song_ListView);
 			LoadKeyData("E3Hud_Hub_Song", "ShowProgressBars", ParsedData_UI, ref E3Hud_Hub_Song_ShowProgressBars);
 			LoadKeyData("E3Hud_Hub_Song", "SelectedFont", ParsedData_UI, ref E3Hud_Hub_Song_SelectedFont);
@@ -1094,6 +1150,7 @@ namespace E3Core.Settings
 			LoadKeyData("E3Hud_Hub_HotButtons", "SelectedFontSize", ParsedData_UI, ref E3Hud_Hub_HotButtons_SelectedFontSize);
 			LoadKeyData("E3Hud_Hub_HotButtons", "UseDefaultDynamicButtons", ParsedData_UI, ref E3Hud_Hub_HotButtons_UseDefaultDynamicButtons);
 			LoadKeyData("E3Hud_Hub_HotButtons", "Locked", ParsedData_UI, ref E3Hud_Hub_HotButtons_Locked);
+			LoadKeyData("E3Hud_Hub_HotButtons", "IdleFade", ParsedData_UI, ref E3Hud_Hub_HotButtons_IdleFade);
 
 
 			LoadKeyData("E3Hud_Hub_HotButtons_Dynamic", ParsedData_UI, E3Hud_Hub_HotButtons_DynamicButtons);
@@ -1519,6 +1576,7 @@ namespace E3Core.Settings
 			section.Keys.AddKey("RGBA_HealthBar", "0.9843137,0,0.1686275,0.4509804");
 			section.Keys.AddKey("RGBA_PetHealthBar", "0.2980392,0.9960784,0,0.4901961");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 			section.Keys.AddKey("DisplayHPBar", "True");
 			section.Keys.AddKey("LeftClickAction", "Target");
 			section.Keys.AddKey("ShowTickTimer", "False");
@@ -1527,6 +1585,18 @@ namespace E3Core.Settings
 			section.Keys.AddKey("ShowTargetInfo", "True");
 			section.Keys.AddKey("PeerSortOrder", "Me On Top");
 
+			newFile.Sections.AddSection("E3Hud_IdleFade");
+			section = newFile.Sections.GetSectionData("E3Hud_IdleFade");
+			section.Keys.AddKey("Enabled", "False");
+			section.Keys.AddKey("IdleOpacity", "20");
+			section.Keys.AddKey("StayVisibleMS", "3000");
+			section.Keys.AddKey("FadeDurationMS", "500");
+			section.Keys.AddKey("ShowOnHover", "True");
+			section.Keys.AddKey("ShowOnChange", "True");
+			section.Keys.AddKey("KeepInCombat", "False");
+			section.Keys.AddKey("KeepWithTarget", "False");
+			section.Keys.AddKey("KeepWithPet", "False");
+
 			newFile.Sections.AddSection("E3Hud_Casting");
 			section = newFile.Sections.GetSectionData("E3Hud_Casting");
 			section.Keys.AddKey("SelectedFont", "robo");
@@ -1534,6 +1604,7 @@ namespace E3Core.Settings
 			section.Keys.AddKey("RGBA_NameColor", "0.169f, 1f, 0f, 1f");
 			section.Keys.AddKey("Alpha", "0.8");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 			section.Keys.AddKey("ShowGroupOnly", "True");
 			section.Keys.AddKey("ColumnCounts", "3");
 
@@ -1544,6 +1615,7 @@ namespace E3Core.Settings
 			section.Keys.AddKey("Alpha", "0.8");
 			section.Keys.AddKey("Detached", "False");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 			section.Keys.AddKey("RGBA_DiscProgressBar", "0,1,1,0.4");
 			section.Keys.AddKey("ShowHPAsPercent", "False");
 			section.Keys.AddKey("ShowManaAsPercent", "False");
@@ -1561,6 +1633,7 @@ namespace E3Core.Settings
 			section.Keys.AddKey("SelectedFontSize", "16");
 			section.Keys.AddKey("Detached", "False");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 			section.Keys.AddKey("ConColorBorder", "2");
 
 			newFile.Sections.AddSection("E3Hud_Hub_Buff");
@@ -1572,6 +1645,7 @@ namespace E3Core.Settings
 			section.Keys.AddKey("IconSize", "40");
 			section.Keys.AddKey("FadeTimeInMS", "1000");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 			section.Keys.AddKey("ListView", "False");
 			section.Keys.AddKey("ShowProgressBars", "True");
 			section.Keys.AddKey("RGBA_ListView_ProgressBarBlinkColor", "0.8,0.2f,0.2f,0.4f");
@@ -1586,6 +1660,7 @@ namespace E3Core.Settings
 			section.Keys.AddKey("SelectedFontSize", "16");
 			section.Keys.AddKey("FadeTimeInMS", "1000");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 			section.Keys.AddKey("RGBA_ListView_ProgressBarBlinkColor", "0.8,0.2f,0.2f,0.4f");
 			section.Keys.AddKey("RGBA_ListView_ProgressBarColor", "0,1,0.9756098,0.4");
 			section.Keys.AddKey("RGBA_ListView_NameColor", "1,1,1,1");
@@ -1602,6 +1677,7 @@ namespace E3Core.Settings
 			section.Keys.AddKey("IconSize", "40");
 			section.Keys.AddKey("FadeTimeInMS", "1000");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 			section.Keys.AddKey("ListView", "False");
 			section.Keys.AddKey("ShowProgressBars", "True");
 
@@ -1615,6 +1691,7 @@ namespace E3Core.Settings
 			section.Keys.AddKey("IconSize", "40");
 			section.Keys.AddKey("FadeTimeInMS", "1000");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 			section.Keys.AddKey("ListView", "False");
 			section.Keys.AddKey("ShowProgressBars", "True");
 
@@ -1656,6 +1733,7 @@ namespace E3Core.Settings
 
 			section.Keys.AddKey("UseDefaultDynamicButtons", "True");
 			section.Keys.AddKey("Locked", "False");
+			section.Keys.AddKey("IdleFade", "True");
 
 
 			

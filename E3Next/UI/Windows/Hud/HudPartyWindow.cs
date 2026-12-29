@@ -380,7 +380,7 @@ namespace E3Core.UI.Windows.Hud
 										}
 
 									}
-									RenderHudWindow_CloseMenuItem(state);
+									RenderHudWindow_CommonMenuItems(state);
 
 
 									imgui_Separator();

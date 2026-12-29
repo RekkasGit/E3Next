@@ -63,7 +63,7 @@ namespace E3Core.UI.Windows.Hud
 				{
 					if (popup.BeginPopupContextItem("##SongWindowSettingsPopup", ImGuiPopupFlags.MouseButtonRight))
 					{
-						RenderHudWindow_CloseMenuItem(state);
+						RenderHudWindow_CommonMenuItems(state);
 
 						using (var style = PushStyle.Aquire())
 						{

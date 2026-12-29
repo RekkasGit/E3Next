@@ -2,6 +2,7 @@ using E3Core.Data;
 using E3Core.Processors;
 using E3Core.Server;
 using E3Core.Settings;
+using E3Core.UI.Windows.Hud;
 using E3Core.Utility;
 using Google.Protobuf.Reflection;
 using IniParser.Model;
@@ -3575,12 +3576,56 @@ namespace E3Core.UI.Windows.CharacterSettings
 					float[] currentAccentColor = GetThemePreviewColor(_currentTheme);
 					imgui_TextColored(currentAccentColor[0], currentAccentColor[1], currentAccentColor[2], currentAccentColor[3], "Preview: This text shows the accent color");
 					imgui_Separator();
+					Render_IdleFadeSettings();
+					imgui_Separator();
 					// Close button
 					if (imgui_Button("Close"))
 					{
 						_state.Show_ThemeSettings = false;
 					}
 				}
+			}
+		}
+
+		/// <summary>
+		/// Idle fading of the /e3hud_ windows (HudIdleFade). One setting for all of them; a window opts out in its own
+		/// right-click menu.
+		/// </summary>
+		private static void Render_IdleFadeSettings()
+		{
+			var settings = E3.CharacterSettings;
+			if (settings == null) return;
+
+			imgui_TextColored(0.95f, 0.85f, 0.35f, 1.0f, "Idle Fading (/e3hud_ windows)");
+			IdleFadeCheckbox("Fade windows while idle", ref settings.E3Hud_IdleFade_Enabled);
+			IdleFadeInput("Idle opacity (%)", ref settings.E3Hud_IdleFade_IdleOpacity, 5, 100);
+			IdleFadeInput("Stay visible (ms)", ref settings.E3Hud_IdleFade_StayVisibleMS, 500, HudIdleFade.MaxStayVisibleMS);
+			IdleFadeInput("Fade duration (ms)", ref settings.E3Hud_IdleFade_FadeDurationMS, 100, HudIdleFade.MaxFadeDurationMS);
+			IdleFadeCheckbox("Show on mouse over", ref settings.E3Hud_IdleFade_ShowOnHover);
+			IdleFadeCheckbox("Show when the content changes", ref settings.E3Hud_IdleFade_ShowOnChange);
+			IdleFadeCheckbox("Stay visible in combat", ref settings.E3Hud_IdleFade_KeepInCombat);
+			IdleFadeCheckbox("Stay visible with a target", ref settings.E3Hud_IdleFade_KeepWithTarget);
+			IdleFadeCheckbox("Stay visible with a pet", ref settings.E3Hud_IdleFade_KeepWithPet);
+			imgui_Text("Right-click a window to leave it out.");
+		}
+
+		private static void IdleFadeCheckbox(string label, ref bool value)
+		{
+			if (imgui_Checkbox(label, value))
+			{
+				value = imgui_Checkbox_Get(label);
+				E3.CharacterSettings.SaveData();
+			}
+		}
+
+		private static void IdleFadeInput(string label, ref int value, int step, int max)
+		{
+			imgui_SetNextItemWidth(120f);
+			if (imgui_InputInt(label, value, step, step * 4))
+			{
+				value = HudIdleFade.Clamp(imgui_InputInt_Get(label), max);
+				imgui_InputInt_Clear(label);
+				E3.CharacterSettings.SaveData();
 			}
 		}
 

@@ -152,8 +152,11 @@ namespace E3Core.UI.Windows.Hud
 			PushCurrentTheme();
 			try
 			{
+				HudIdleFade.RefreshConditions();
 				CheckRefresh();
 			
+				var fade = HudIdleFade.For(_state.WindowName);
+				using (fade.Begin(_state.UseIdleFade, _state.GetIdleChangeKey()))
 				using (var window = ImGUIWindow.Aquire())
 				{
 					imgui_SetNextWindowSizeWithCond(360f, 320f, (int)ImGuiCond.FirstUseEver);
@@ -163,7 +166,7 @@ namespace E3Core.UI.Windows.Hud
 					{
 						flags = flags | (int)ImGuiWindowFlags.ImGuiWindowFlags_NoMove;
 					}
-					imgui_SetNextWindowBgAlpha(_state.WindowAlpha);
+					imgui_SetNextWindowBgAlpha(_state.WindowAlpha * fade.Opacity);
 
 					// The window border shows only while the mouse is over the window. ImGui draws the border
 					// inside Begin, so this uses the hover result from the previous frame. Resizing is not
@@ -205,6 +208,7 @@ namespace E3Core.UI.Windows.Hud
 							}
 						}
 						_state.Hovered = imgui_IsItemHovered();
+						fade.SetHovered(_state.Hovered);
 					}
 				}
 			}
@@ -258,6 +262,8 @@ namespace E3Core.UI.Windows.Hud
 							if (imgui_MenuItem("Lock")) _state.Locked = true;
 						}
 					}
+					bool useIdleFade = HudIdleFade.RenderMenuItem(_state.WindowName, _state.UseIdleFade);
+					if (useIdleFade != _state.UseIdleFade) _state.UseIdleFade = useIdleFade;
 
 					imgui_Separator();
 					imgui_Separator();
@@ -460,6 +466,17 @@ namespace E3Core.UI.Windows.Hud
 			public float WindowAlpha { get => E3.CharacterSettings.E3Hud_Casting_Alpha; set { E3.CharacterSettings.E3Hud_Casting_Alpha = value; IsDirty = true; } }
 
 			public bool Locked { get => E3.CharacterSettings.E3Hud_Casting_Locked; set { E3.CharacterSettings.E3Hud_Casting_Locked = value; IsDirty = true; } }
+			public bool UseIdleFade { get => E3.CharacterSettings.E3Hud_Casting_IdleFade; set { E3.CharacterSettings.E3Hud_Casting_IdleFade = value; IsDirty = true; } }
+			/// <summary>Stands for what every bot is casting: when it changes, a faded window comes back.</summary>
+			public int GetIdleChangeKey()
+			{
+				int key = 0;
+				foreach (var row in TableRows)
+				{
+					key = HudIdleFade.CombineKey(key, String.IsNullOrWhiteSpace(row.SpellName) || row.SpellName == "NULL" ? 0 : row.SpellName.GetHashCode());
+				}
+				return key;
+			}
 
 			public string SelectedFont { get => E3.CharacterSettings.E3Hud_Casting_SelectedFont; set { E3.CharacterSettings.E3Hud_Casting_SelectedFont = value; IsDirty = true; } }
 			public Int32 SelectedFontSize { get => E3.CharacterSettings.E3Hud_Casting_SelectedFontSize; set { E3.CharacterSettings.E3Hud_Casting_SelectedFontSize = value; IsDirty = true; } }

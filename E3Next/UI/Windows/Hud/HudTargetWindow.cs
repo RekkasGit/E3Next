@@ -376,7 +376,7 @@ namespace E3Core.UI.Windows.Hud
 							{
 								if (popup.BeginPopupContextItem("##TargetInfoSettingsPopup", ImGuiPopupFlags.MouseButtonRight))
 								{
-									RenderHudWindow_CloseMenuItem(tiState);
+									RenderHudWindow_CommonMenuItems(tiState);
 									imgui_Separator();
 									using (var style = PushStyle.Aquire())
 									{
@@ -533,7 +533,7 @@ namespace E3Core.UI.Windows.Hud
 						{
 							if (popup.BeginPopupContextItem("##TargetInfoSettingsPopup", ImGuiPopupFlags.MouseButtonRight))
 							{
-								RenderHudWindow_CloseMenuItem(tiState);
+								RenderHudWindow_CommonMenuItems(tiState);
 								imgui_Separator();
 								using (var style = PushStyle.Aquire())
 								{
