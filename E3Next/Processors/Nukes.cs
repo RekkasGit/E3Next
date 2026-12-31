@@ -90,10 +90,55 @@ namespace E3Core.Processors
         public static void Check_Nukes()
         {
 
-            Cast_Instant(E3.CharacterSettings.Nukes, ref _nukeDelayTimeStamp);
+            Cast_Instant(E3.CharacterSettings.Nukes, ref _nukeDelayTimeStamp, chainInstants: true);
         }
-        private static void Cast_Instant(List<Data.Spell> spells, ref Double delayTimeStamp)
+
+        /// <summary>
+        /// An AA or item that can be used during a spell's recovery time, and chained with others.
+        /// </summary>
+        private static bool IsInstant(Data.Spell spell)
         {
+            //IgnoreReadyCheck entries always read as ready, so leave those to the main loop
+            return (spell.CastType == CastingType.AA || spell.CastType == CastingType.Item) && spell.MyCastTime <= 500 && !spell.IgnoreReadyCheck;
+        }
+
+        /// <summary>
+        /// When the server should be able to take another cast after this one. It refuses casts while one is in progress,
+        /// and for a tick after any cast finishes, even one with no cast time.
+        /// </summary>
+        private static Int64 NextCastTime(Data.Spell previous)
+        {
+            if (previous == null) return 0;
+            return previous.LastCastTimeStamp + (previous.MyCastTime > 0 ? (Int64)previous.MyCastTime + 100 : 50);
+        }
+
+        /// <summary>
+        /// Is there something more important to do than the rest of the chain? The heal checks are the ones used while casting.
+        /// </summary>
+        private static bool ShouldStopChain(Int32 targetID)
+        {
+            if (Assist.AssistTargetID != targetID) return true;
+            //Casting.Cast only checks for a corpse on detrimental targeted casts, so a self/PB AE instant would still go off.
+            //the main loop's assist check turns the assist off.
+            if (MQ.Query<bool>($"${{Spawn[id {targetID}].Type.Equal[Corpse]}}")) return true;
+            if (NowCast.IsNowCastInQueue() || EventProcessor.CommandListQueueHasCommand("/backoff")) return true;
+
+            Int32 currentMana = MQ.Query<Int32>("${Me.CurrentMana}");
+            Int32 pctMana = MQ.Query<Int32>("${Me.PctMana}");
+            return Heals.SomeoneNeedEmergencyHealing(currentMana, pctMana)
+                || Heals.SomeoneNeedEmergencyHealingGroup(currentMana, pctMana)
+                || Heals.SomeoneNeedsHealing(null, currentMana, pctMana); //priests only, false for everyone else
+        }
+
+        /// <summary>
+        /// Casts the first ready entry in the list, then optionally chains the ready instant AAs/items.
+        /// </summary>
+        /// <param name="chainInstants">after a spell, use the ready instants from the list during its recovery time</param>
+        /// <param name="instantsUntil">set on the chain's own pass: only use instants, and only those done by this time</param>
+        /// <param name="previousCast">set on the chain's own pass: a short cast that may still be in progress</param>
+        private static void Cast_Instant(List<Data.Spell> spells, ref Double delayTimeStamp, bool chainInstants = false, Int64 instantsUntil = 0, Data.Spell previousCast = null)
+        {
+            bool instantsOnly = instantsUntil > 0;
             if (Assist.AssistTargetID > 0)
             {
                 //person in manual control and they are not on the assist target, chill.
@@ -106,7 +151,8 @@ namespace E3Core.Processors
                 using (_log.Trace())
                 {
                     Spawn s;
-                    if (_spawns.TryByID(Assist.AssistTargetID, out s))
+                    Int32 assistTargetID = Assist.AssistTargetID;
+                    if (_spawns.TryByID(assistTargetID, out s))
                     {
                         bool giftOfManaSet = false;
                         bool giftOfMana = false;
@@ -114,6 +160,12 @@ namespace E3Core.Processors
                         foreach (var spell in spells)
                         {
 							if (!spell.Enabled) continue;
+							if (instantsOnly)
+							{
+								if (!IsInstant(spell)) continue;
+								//spawn objects are pooled, so after a cast get it again. No longer there or a new target, the chain is over.
+								if (Assist.AssistTargetID != assistTargetID || !_spawns.TryByID(assistTargetID, out s)) return;
+							}
 							//check Ifs on the spell
 							if (!String.IsNullOrWhiteSpace(spell.Ifs))
                             {
@@ -143,7 +195,8 @@ namespace E3Core.Processors
 							if (E3.ResistSettings!=null && E3.ResistSettings.ShouldSkip(spell, s)) continue;
 
 							//can't cast if it isn't ready
-							if (Casting.InRange(Assist.AssistTargetID, spell) && Casting.CheckMana(spell) && Casting.CheckReady(spell))
+							//in a chain the previous instant may still be casting, that is waited on below
+							if (Casting.InRange(Assist.AssistTargetID, spell) && Casting.CheckMana(spell) && Casting.CheckReady(spell, instantsOnly))
                             {
                                 //we should have a valid target via check_assistStatus
                                 if (spell.Delay > 0 && delayTimeStamp > 0 && Core.StopWatch.ElapsedMilliseconds < delayTimeStamp)
@@ -212,6 +265,19 @@ namespace E3Core.Processors
                                 if (s.Distance < spell.MyRange)
                                 {
 
+                                    if (instantsOnly)
+                                    {
+                                        Int64 now = Core.StopWatch.ElapsedMilliseconds;
+                                        Int64 startTime = Math.Max(now, NextCastTime(previousCast));
+                                        //would run past the window, a shorter one further down may still fit
+                                        if (startTime + (Int64)spell.MyCastTime > instantsUntil) continue;
+
+                                        if (startTime > now) MQ.Delay((Int32)(startTime - now));
+                                        if (Casting.IsCasting()) MQ.Delay(300, Casting.IsNotCasting);
+
+                                        if (ShouldStopChain(assistTargetID)) return;
+                                    }
+
                                     CastReturn result = Casting.Cast(Assist.AssistTargetID, spell);
                                     if (result == CastReturn.CAST_INTERRUPTFORHEAL)
                                     {
@@ -224,6 +290,18 @@ namespace E3Core.Processors
                                         if (spell.Delay > 0)
                                         {
                                             delayTimeStamp = Core.StopWatch.ElapsedMilliseconds + (spell.Delay * 1000);
+                                        }
+                                        if (instantsOnly)
+                                        {
+                                            //each entry gets one try per chain, so just carry on down the list
+                                            previousCast = spell;
+                                            continue;
+                                        }
+                                        //AAs and items are not held by the spell's recovery time, so fill it with the ready ones instead of one per main loop.
+                                        //no recovery time, nothing to fill: the next spell can go right away.
+                                        if (chainInstants && E3.CurrentClass != Class.Bard && spell.CastType == CastingType.Spell && spell.RecoveryTime > 0)
+                                        {
+                                            Cast_Instant(spells, ref delayTimeStamp, false, Core.StopWatch.ElapsedMilliseconds + (Int64)spell.RecoveryTime, spell.MyCastTime <= 500 ? spell : null);
                                         }
                                         return;
                                     }
