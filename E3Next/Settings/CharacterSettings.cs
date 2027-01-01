@@ -2597,6 +2597,53 @@ namespace E3Core.Settings
 			fileIniData.WriteFile(_fileName, defaultFile);
 			fileIniData.WriteFile(_fileName_UI, defaultFile_IU);
 		}
+		/// <summary>
+		/// Answers a query for the character's ini file as loaded (the UI ini's sections included), for other scripts:
+		///   ${HSMono.Query[e3,E3N.Ini]}                  the section names
+		///   ${HSMono.Query[e3,E3N.Ini(Burn)]}            the key names in a section
+		///   ${HSMono.Query[e3,E3N.Ini(Burn,Quick Burn)]} the entries of a key, as written in the ini
+		/// One per line, as an entry can have commas in it (/CheckFor|a,b). Names match in any case. Keys without a value
+		/// have no entries, and an unknown section or key gives an empty string. ${MQ2Mono.Query[...]} works the same.
+		/// </summary>
+		/// <returns>false if the query isn't an E3N.Ini one</returns>
+		public bool TryQueryIni(string query, out string result)
+		{
+			const string prefix = "E3N.Ini";
+			result = String.Empty;
+			if (query == null) return false;
+			query = query.Trim();
+			if (!query.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
+
+			string arguments = query.Substring(prefix.Length).Trim();
+			if (arguments.Length == 0)
+			{
+				result = String.Join("\n", ParsedData.Sections.Concat(ParsedData_UI.Sections).Select(x => x.SectionName).Distinct(StringComparer.OrdinalIgnoreCase));
+				return true;
+			}
+
+			//only the outer () are the query's, a key such as Auto-Loot (On/Off) has its own
+			bool isIndexed = (arguments[0] == '(' && arguments.EndsWith(")")) || (arguments[0] == '[' && arguments.EndsWith("]"));
+			if (!isIndexed) return false;
+			arguments = arguments.Substring(1, arguments.Length - 2);
+
+			//section names have no commas, a key name can
+			string[] parts = arguments.Split(new[] { ',' }, 2);
+			string sectionName = parts[0].Trim();
+			var section = ParsedData.Sections[sectionName] ?? ParsedData_UI.Sections[sectionName];
+			if (section == null) return true;
+
+			if (parts.Length == 1)
+			{
+				result = String.Join("\n", section.Select(x => x.KeyName));
+				return true;
+			}
+			var keyData = section.GetKeyData(parts[1].Trim());
+			if (keyData != null)
+			{
+				result = String.Join("\n", keyData.ValueList.Where(x => !String.IsNullOrWhiteSpace(x)));
+			}
+			return true;
+		}
 		private void GetSettingsMappedToDictionary()
 		{
 			//now for some ... reflection again.

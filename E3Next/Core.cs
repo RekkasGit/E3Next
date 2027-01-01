@@ -1474,6 +1474,11 @@ namespace MonoCore
 			{
 				return String.Empty;
 			}
+			//the ini file's own text, before the () to [] swap below: key names can have () in them, and an entry is returned as written
+			if (E3.CharacterSettings.TryQueryIni(line, out string iniResult))
+			{
+				return iniResult;
+			}
 			_queryBuilder.Clear();
 			_queryBuilder.Append(line);
 			_queryBuilder.Replace('(', '[');
